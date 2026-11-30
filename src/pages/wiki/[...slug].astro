@@ -1,0 +1,88 @@
+---
+import { getCollection, render } from "astro:content";
+import MainLayout from "../../layouts/MainLayout.astro";
+import ImageViewer from "../../components/common/ImageViewer.astro";
+
+import ArticleHeader from "../../components/article/ArticleHeader.astro";
+import InfoBox from "../../components/article/InfoBox.astro";
+import TableOfContents from "../../components/article/TableOfContents.astro";
+import { getArticleSlug } from "../../utils/slugify.mjs";
+import { validateWikiLinks } from "../../utils/validate-wiki-links.mjs";
+import Breadcrumbs from "../../components/article/Breadcrumbs.astro";
+import RelatedArticles from "../../components/article/RelatedArticles.astro";
+
+export async function getStaticPaths() {
+  const articles = await getCollection("articles", ({ data }) => {
+    return !data.draft;
+  });
+
+  const issues = validateWikiLinks(articles);
+
+  if (issues.length > 0) {
+    console.warn("\n===== AVISOS DE WIKILINKS =====");
+
+    for (const issue of issues) {
+      console.warn(`⚠ ${issue}`);
+    }
+
+    console.warn("==============================\n");
+  }
+
+  return articles.map((article) => {
+    const slug = getArticleSlug(article.id);
+
+    return {
+      params: {
+        slug,
+      },
+      props: {
+        article,
+      },
+    };
+  });
+}
+
+const allArticles = await getCollection("articles", ({ data }) => {
+  return !data.draft;
+});
+
+const { article } = Astro.props;
+const { Content, headings } = await render(article);
+
+const { title, description, type, categories, aliases, infobox } = article.data;
+---
+
+<MainLayout title={title} description={description}>
+  <main data-pagefind-body>
+    {aliases.length > 0 && (
+      <span data-pagefind-meta="aliases">{aliases.join(", ")}</span>
+    )}
+    <Breadcrumbs title={title} type={type} />
+
+    <ArticleHeader
+      title={title}
+      description={description}
+      type={type}
+      categories={categories}
+    />
+
+    {infobox && (
+      <InfoBox
+        title={title}
+        image={infobox.image}
+        sections={infobox.sections}
+        fields={infobox.fields}
+      />
+    )}
+
+    <TableOfContents headings={headings} />
+
+    <article>
+      <Content />
+    </article>
+    <ImageViewer />
+    <div data-pagefind-ignore>
+      <RelatedArticles currentArticle={article} allArticles={allArticles} />
+    </div>
+  </main>
+</MainLayout>

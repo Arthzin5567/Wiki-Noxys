@@ -1,0 +1,29 @@
+---
+import { getArticleSlug } from "../../utils/slugify.mjs";
+import "../../styles/common/article-card.css";
+
+interface Props {
+  id: string;
+  title: string;
+  description: string;
+  updatedAt?: Date;
+}
+
+const { id, title, description, updatedAt } = Astro.props;
+
+const href = `/wiki/${getArticleSlug(id)}`;
+---
+
+<article class="article-card">
+  <h3 class="article-card-title">
+    <a href={href}>{title}</a>
+  </h3>
+
+  <p class="article-card-description">{description}</p>
+
+  {updatedAt && (
+    <small class="article-card-date">
+      Atualizado em {updatedAt.toLocaleDateString("pt-BR")}
+    </small>
+  )}
+</article>

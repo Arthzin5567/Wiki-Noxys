@@ -1,0 +1,40 @@
+
+---
+import "../styles/pages/search.css";
+import MainLayout from "../layouts/MainLayout.astro";
+
+const query = Astro.url.searchParams.get("q")?.trim() ?? "";
+---
+
+<MainLayout
+  title="Pesquisa"
+  description="Pesquise personagens, criaturas, locais e outros conteúdos do universo Noxys."
+>
+  <main class="search-page">
+    <header class="page-header">
+      <h1>Pesquisar na Noxys Wiki</h1>
+
+      {query ? (
+        <p>
+          Resultados para: <strong>{query}</strong>
+        </p>
+      ) : (
+        <p>Digite um termo para pesquisar no universo Noxys.</p>
+      )}
+    </header>
+
+    <section class="search-results" aria-live="polite">
+      <div id="search-status">
+        {query
+          ? "Preparando pesquisa..."
+          : "Insira um termo na barra de pesquisa."}
+      </div>
+
+      <div id="search-results"></div>
+    </section>
+  </main>
+</MainLayout>
+<script>
+  import "../scripts/page-search";
+</script>
+

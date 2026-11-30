@@ -1,0 +1,36 @@
+
+---
+import "../../styles/article/breadcrumbs.css";
+interface Props {
+  title: string;
+  type: string;
+}
+
+const { title, type } = Astro.props;
+
+const typeLabels: Record<string, string> = {
+  character: 'Personagens',
+  creature: 'Criaturas',
+  entity: 'Entidades',
+  location: 'Locais',
+  organization: 'Organizações',
+  concept: 'Conceitos',
+  ability: 'Habilidades',
+};
+
+const typeLabel = typeLabels[type] ?? 'Artigos';
+---
+
+<nav class="breadcrumbs" aria-label="Navegação estrutural">
+  <a href="/">Início</a>
+
+  <span aria-hidden="true">/</span>
+
+  <span>{typeLabel}</span>
+
+  <span aria-hidden="true">/</span>
+
+  <span class="current" aria-current="page">{title}</span>
+</nav>
+
+

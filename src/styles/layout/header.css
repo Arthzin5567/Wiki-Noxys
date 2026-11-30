@@ -1,0 +1,166 @@
+
+/* ========================================
+   NOXYS WIKI — HEADER
+   Cabeçalho e navegação principal
+   ======================================== */
+
+.site-header {
+  position: relative;
+  z-index: 10;
+
+  width: 100%;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border-ornamental);
+  box-shadow: 0 3px 12px rgb(0 0 0 / 15%);
+}
+
+.header-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  width: 100%;
+  max-width: var(--layout-max-width);
+  min-height: 64px;
+  margin: 0 auto;
+  padding: 0 var(--spacing-xl);
+}
+
+.brand {
+  color: var(--color-metal-gold);
+  font-family: var(--font-heading);
+  font-size: 1.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+.brand:hover {
+  color: var(--color-primary-hover);
+}
+
+.header-content nav {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-lg);
+}
+
+.header-content nav a {
+  position: relative;
+
+  color: var(--color-text);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+.header-content nav a:hover {
+  color: var(--color-primary);
+}
+
+.menu-button {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+
+  width: 40px;
+  height: 40px;
+  padding: 8px;
+
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  cursor: pointer;
+}
+
+.menu-button span {
+  display: block;
+  width: 100%;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--color-text);
+}
+
+.search-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+
+  width: 40px;
+  height: 40px;
+
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+
+  cursor: pointer;
+}
+
+.search-toggle:hover {
+  color: var(--color-primary);
+}
+
+.mobile-search {
+  display: none;
+}
+
+
+@media (max-width: 768px) {
+  .header-content {
+    justify-content: flex-start;
+    gap: var(--spacing-md);
+    padding: 0 var(--spacing-md);
+  }
+
+  .menu-button,
+  .search-toggle {
+    display: flex;
+    flex: 0 0 40px;
+    width: 40px;
+    height: 40px;
+    padding: 8px;
+  }
+
+  .brand {
+    min-width: 0;
+    font-size: clamp(1.25rem, 5vw, 1.7rem);
+    white-space: nowrap;
+  }
+
+  .header-content nav,
+  #desktop-search {
+    display: none;
+  }
+
+  .search-toggle {
+    margin-left: auto;
+    padding: 0;
+  }
+
+  .mobile-search {
+    display: block;
+    max-height: 0;
+    padding: 0 var(--spacing-md);
+    overflow: hidden;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      max-height var(--transition-normal),
+      opacity var(--transition-normal),
+      padding var(--transition-normal),
+      visibility var(--transition-normal);
+  }
+
+  .mobile-search.is-open {
+    max-height: 80px;
+    padding: 0 var(--spacing-md) var(--spacing-md);
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .mobile-search .search-container {
+    max-width: none;
+  }
+}

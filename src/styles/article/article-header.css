@@ -1,0 +1,58 @@
+/* ========================================
+   NOXYS WIKI — ARTICLE HEADER
+   Cabeçalho editorial dos artigos
+   ======================================== */
+
+.article-header {
+  position: relative;
+
+  margin-bottom: 2rem;
+  padding-bottom: 1.5rem;
+}
+
+.article-header::after {
+  content: "";
+  display: block;
+
+  width: 100%;
+  height: 1px;
+  margin-top: 1.5rem;
+
+  background: linear-gradient(to right,
+      transparent,
+      var(--color-border-ornamental) 20%,
+      var(--color-metal-gold) 50%,
+      var(--color-border-ornamental) 80%,
+      transparent);
+}
+
+.article-header .article-type {
+  color: var(--color-metal-gold);
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.article-header h1 {
+  margin: 0.5rem 0;
+
+  color: var(--color-text);
+  font-size: 2.4rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.article-header .description {
+  max-width: 70ch;
+
+  color: var(--color-text-secondary);
+  font-size: 1.05rem;
+  line-height: 1.7;
+}
+
+.article-header .categories {
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}

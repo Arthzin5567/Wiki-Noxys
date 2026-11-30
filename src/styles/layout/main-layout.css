@@ -1,0 +1,38 @@
+
+/* ========================================
+   NOXYS WIKI — MAIN LAYOUT
+   Estrutura e distribuição geral da página
+   ======================================== */
+
+.page-layout {
+  display: grid;
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+  gap: var(--spacing-xl);
+
+  width: 100%;
+  max-width: var(--layout-max-width);
+  margin: var(--spacing-xl) auto;
+  padding: 0 var(--spacing-xl);
+}
+
+.page-content {
+  min-width: 0;
+}
+
+main {
+  max-width: var(--content-max-width);
+  margin: var(--spacing-xl) auto;
+}
+
+@media (max-width: 768px) {
+  .page-layout {
+    grid-template-columns: 1fr;
+    gap: var(--spacing-md);
+    margin: var(--spacing-md) auto;
+    padding: 0 var(--spacing-md);
+  }
+
+  main {
+    margin: var(--spacing-md) auto;
+  }
+}

@@ -1,0 +1,44 @@
+
+---
+import "../../styles/common/search-bar.css";
+interface Props {
+  id: string;
+}
+
+const { id } = Astro.props;
+---
+
+<div class="search-container">
+  <form class="search-form" role="search" action="/busca" method="GET">
+    <label class="visually-hidden" for={id}>
+      Pesquisar na Noxys Wiki
+    </label>
+
+    <input
+      id={id}
+      type="search"
+      name="q"
+      placeholder="Pesquisar na wiki..."
+      autocomplete="off"
+    />
+
+    <button type="submit" aria-label="Pesquisar">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <circle cx="11" cy="11" r="8"></circle>
+        <path d="m21 21-4.35-4.35"></path>
+      </svg>
+    </button>
+  </form>
+</div>
+

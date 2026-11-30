@@ -1,0 +1,39 @@
+---
+import MainLayout from "../../layouts/MainLayout.astro";
+import NavigationCard from "../../components/common/NavigationCard.astro";
+import "../../styles/pages/world.css";
+---
+
+<MainLayout
+  title="Mundo"
+  description="Explore o mundo, a história e os reinos do universo de Noxys."
+>
+  <main class="world-page">
+    <header class="page-header">
+      <h1>Mundo</h1>
+
+      <p>
+        Explore o mundo de Noxys, sua história, seus reinos e os lugares que
+        compõem esse universo.
+      </p>
+    </header>
+
+    <section class="world-section">
+      <h2>Explorar o mundo</h2>
+
+      <div class="world-navigation">
+        <NavigationCard
+          name="Lore"
+          description="Conheça a história, os acontecimentos e os elementos que moldaram Noxys."
+          href="/mundo/lore"
+        />
+
+        <NavigationCard
+          name="Reinos"
+          description="Explore os reinos, seus territórios e as províncias que os compõem."
+          href="/mundo/reinos"
+        />
+      </div>
+    </section>
+  </main>
+</MainLayout>

@@ -1,0 +1,117 @@
+---
+import "../../styles/article/infobox.css";
+
+interface ImageVariant {
+  label: string;
+  src: string;
+  alt?: string;
+}
+
+interface ImageData {
+  src: string;
+  alt?: string;
+  variants: ImageVariant[];
+}
+
+interface Field {
+  label: string;
+  value: string;
+}
+
+interface Section {
+  title: string;
+  fields: Field[];
+}
+
+interface Props {
+  title: string;
+  image?: string | ImageData;
+  sections?: Section[];
+  fields?: Field[];
+}
+
+const { title, image, sections = [], fields = [] } = Astro.props;
+
+const imageSrc = typeof image === "string" ? image : image?.src;
+
+const imageAlt = typeof image === "string" ? title : (image?.alt ?? title);
+
+const imageVariants =
+  typeof image === "object" && image !== null
+    ? [
+        {
+          label: title,
+          src: image.src,
+          alt: image.alt ?? title,
+        },
+        ...image.variants.map((variant) => ({
+          label: variant.label,
+          src: variant.src,
+          alt: variant.alt ?? title,
+        })),
+      ]
+    : [];
+---
+
+<aside class="infobox">
+  <div class="infobox-header">
+    <h2>{title}</h2>
+  </div>
+
+  {imageSrc && (
+    <div class="infobox-image">
+      {imageVariants.length > 0 && (
+        <div class="infobox-variants" aria-label="Variantes da imagem">
+          {imageVariants.map((variant, index) => (
+            <button
+              type="button"
+              class="infobox-variant"
+              data-image-variant
+              data-src={variant.src}
+              data-alt={variant.alt}
+              aria-pressed={index === 0 ? "true" : "false"}
+            >
+              {variant.label}
+            </button>
+          ))}
+        </div>
+      )}
+
+      <img src={imageSrc} alt={imageAlt} data-infobox-image />
+    </div>
+  )}
+
+  {sections.length > 0 ? (
+    <div class="infobox-sections">
+      {sections.map((section) => (
+        <section class="infobox-section">
+          <h3 class="infobox-section-title">{section.title}</h3>
+
+          {section.fields.length > 0 && (
+            <table>
+              <tbody>
+                {section.fields.map((field) => (
+                  <tr>
+                    <th scope="row">{field.label}</th>
+                    <td>{field.value}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </section>
+      ))}
+    </div>
+  ) : fields.length > 0 ? (
+    <table>
+      <tbody>
+        {fields.map((field) => (
+          <tr>
+            <th scope="row">{field.label}</th>
+            <td>{field.value}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  ) : null}
+</aside>

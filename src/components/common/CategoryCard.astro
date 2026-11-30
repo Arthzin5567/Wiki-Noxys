@@ -1,0 +1,18 @@
+
+---
+import '../../styles/common/category-tag.css';
+import { slugify } from '../../utils/slugify.mjs';
+
+interface Props {
+  name: string;
+  count: number;
+}
+
+const { name, count } = Astro.props;
+const href = `/categoria/${slugify(name)}`;
+---
+
+<a class="category-card" href={href}>
+  <span class="category-tag-name">{name}</span>
+  <span class="category-tag-count">{count} artigos</span>
+</a>

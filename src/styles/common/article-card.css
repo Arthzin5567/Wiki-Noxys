@@ -1,0 +1,55 @@
+
+.article-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 1.25rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-top: 2px solid var(--color-border-ornamental);
+  border-radius: var(--radius-md);
+  transition:
+    border-color var(--transition-normal),
+    background var(--transition-normal),
+    transform var(--transition-normal);
+}
+
+.article-card:hover {
+  background: var(--color-surface-raised);
+  border-color: var(--color-border-ornamental);
+  transform: translateY(-2px);
+}
+
+.article-card-title {
+  margin: 0 0 0.65rem;
+  font-family: var(--font-heading);
+  font-size: 1.35rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.article-card-title a {
+  color: var(--color-text);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+.article-card-title a:hover {
+  color: var(--color-primary-hover);
+}
+
+.article-card-description {
+  flex: 1;
+  margin: 0 0 1rem;
+  color: var(--color-text-secondary);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.article-card-date {
+  display: block;
+  padding-top: 0.75rem;
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+  border-top: 1px solid var(--color-border);
+}

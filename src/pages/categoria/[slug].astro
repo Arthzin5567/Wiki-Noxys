@@ -1,0 +1,73 @@
+---
+import "../../styles/pages/category.css";
+import { getCollection } from "astro:content";
+import MainLayout from "../../layouts/MainLayout.astro";
+import { slugify } from "../../utils/slugify.mjs";
+import ArticleCard from "../../components/common/ArticleCard.astro";
+
+export async function getStaticPaths() {
+  const articles = await getCollection("articles", ({ data }) => {
+    return !data.draft;
+  });
+
+  const categoryMap = new Map<string, { name: string; articleIds: string[] }>();
+
+  for (const article of articles) {
+    for (const category of article.data.categories) {
+      const slug = slugify(category);
+
+      const entry = categoryMap.get(slug) ?? {
+        name: category,
+        articleIds: [],
+      };
+
+      entry.articleIds.push(article.id);
+
+      categoryMap.set(slug, entry);
+    }
+  }
+
+  return Array.from(categoryMap.entries()).map(([slug, entry]) => {
+    return {
+      params: { slug },
+      props: {
+        category: entry.name,
+        articles: articles.filter((article) =>
+          entry.articleIds.includes(article.id),
+        ),
+      },
+    };
+  });
+}
+
+const { category, articles } = Astro.props;
+---
+
+<MainLayout
+  title={category}
+  description={`Artigos da categoria ${category} na Noxys Wiki.`}
+>
+  <main class="category-page">
+    <a href="/categorias">← Todas as categorias</a>
+
+    <header class="page-header">
+      <h1>{category}</h1>
+      <p>
+        {articles.length}{" "}
+        {articles.length === 1 ? "artigo encontrado" : "artigos encontrados"}
+        nesta categoria.
+      </p>
+    </header>
+
+    <div class="article-list">
+      {articles.map((article) => (
+        <ArticleCard
+          id={article.id}
+          title={article.data.title}
+          description={article.data.description}
+        />
+      ))}
+    </div>
+  </main>
+</MainLayout>
+

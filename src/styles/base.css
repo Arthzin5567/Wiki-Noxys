@@ -1,0 +1,94 @@
+/* ========================================
+   NOXYS WIKI — ESTILOS BASE
+   ======================================== */
+
+/* Reset básico */
+
+* {
+  box-sizing: border-box;
+}
+
+/* Comportamento geral */
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* Corpo da página */
+
+body {
+  margin: 0;
+  padding: 0;
+
+  background: var(--color-background);
+  color: var(--color-text);
+
+  font-family: var(--font-body);
+  line-height: 1.6;
+}
+
+/* ========================================
+   NOXYS WIKI — TIPOGRAFIA DOS TÍTULOS
+   ======================================== */
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-heading);
+}
+
+/* Links */
+
+a {
+  color: var(--color-primary);
+  text-decoration: none;
+
+  transition: color var(--transition-fast);
+}
+
+a:hover {
+  color: var(--color-primary-hover);
+}
+
+/* Acessibilidade: indicação de foco */
+
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+/* Imagens */
+
+img {
+  max-width: 100%;
+}
+
+/* Botões */
+
+button {
+  font: inherit;
+}
+
+/* ========================================
+   NOXYS WIKI — FONTES LOCAIS
+   ======================================== */
+
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/Inter/Inter-VariableFont_opsz,wght.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Cormorant Garamond";
+  src: url("/fonts/Cormorant_Garamond/CormorantGaramond-VariableFont_wght.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+}

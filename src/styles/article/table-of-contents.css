@@ -1,0 +1,51 @@
+/* ========================================
+   NOXYS WIKI — TABLE OF CONTENTS
+   Índice de navegação do artigo
+   ======================================== */
+
+.table-of-contents {
+  width: fit-content;
+  min-width: 220px;
+  max-width: 100%;
+  margin: 1.5rem 0;
+  padding: 1rem 1.25rem;
+
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-ornamental);
+  border-left: 2px solid var(--color-metal-gold);
+  border-radius: var(--radius-md);
+}
+
+.table-of-contents h2 {
+  margin: 0 0 0.75rem;
+
+  color: var(--color-metal-gold);
+  font-family: var(--font-heading);
+  font-size: 1.3rem;
+  font-weight: 600;
+}
+
+.table-of-contents ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.table-of-contents li {
+  margin: 0.4rem 0;
+  color: var(--color-primary);
+}
+
+.table-of-contents li.subheading {
+  margin-left: 1rem;
+}
+
+.table-of-contents a {
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+.table-of-contents a:hover {
+  color: var(--color-primary-hover);
+  text-decoration: underline;
+}

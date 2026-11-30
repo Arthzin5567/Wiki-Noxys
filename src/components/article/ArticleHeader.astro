@@ -1,0 +1,36 @@
+---
+import "../../styles/article/article-header.css";
+interface Props {
+  title: string;
+  description: string;
+  type: string;
+  categories: string[];
+}
+
+const { title, description, type, categories } = Astro.props;
+
+const typeLabels: Record<string, string> = {
+  character: "Personagem",
+  creature: "Criatura",
+  entity: "Entidade",
+  location: "Local",
+  organization: "Organização",
+  concept: "Conceito",
+  ability: "Habilidade",
+};
+
+const typeLabel = typeLabels[type] ?? type;
+---
+
+<header class="article-header">
+  <span class="article-type">{typeLabel}</span>
+
+  <h1>{title}</h1>
+
+  <p class="description">{description}</p>
+
+  {categories.length > 0 && (
+    <p class="categories">Categorias: {categories.join(" · ")}</p>
+  )}
+</header>
+

@@ -1,0 +1,233 @@
+/* ========================================
+   NOXYS WIKI — INFOBOX
+   Registro catalográfico
+   ======================================== */
+
+.infobox {
+  float: right;
+  width: 300px;
+  max-width: 100%;
+  margin: 0 0 1.5rem 1.5rem;
+
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-ornamental);
+  border-top: 2px solid var(--color-metal-gold);
+  border-radius: var(--radius-md);
+
+  overflow: hidden;
+}
+
+/* Cabeçalho */
+
+.infobox-header {
+  padding: 0.8rem 1rem;
+
+  background: var(--color-surface-raised);
+  border-bottom: 1px solid var(--color-border);
+  text-align: center;
+}
+
+.infobox-header h2 {
+  margin: 0;
+
+  color: var(--color-metal-gold);
+  font-family: var(--font-heading);
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+/* Imagem e variantes */
+
+.infobox-image {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.85rem;
+
+  padding: 1rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.infobox-image img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: 360px;
+  height: auto;
+
+  object-fit: contain;
+  border-radius: var(--radius-sm);
+}
+
+/* Seletor de variantes */
+
+.infobox-variants {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem;
+
+  width: 100%;
+}
+
+.infobox-variant {
+  flex: 0 1 auto;
+  min-height: 34px;
+  padding: 0.35rem 0.7rem;
+
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+
+  color: var(--color-text-muted);
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 500;
+  line-height: 1.3;
+
+  cursor: pointer;
+
+  transition:
+    background var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+/* Hover */
+
+.infobox-variant:hover {
+  background: var(--color-surface-hover);
+  border-color: var(--color-border-ornamental);
+  color: var(--color-text);
+}
+
+/* Variante selecionada */
+
+.infobox-variant[aria-pressed="true"] {
+  background: var(--color-surface-hover);
+  border-color: var(--color-metal-gold);
+
+  color: var(--color-metal-gold);
+  font-weight: 700;
+
+  box-shadow: inset 0 -2px 0 var(--color-metal-gold);
+}
+
+/* Foco por teclado */
+
+.infobox-variant:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+/* Clique */
+
+.infobox-variant:active {
+  background: var(--color-surface);
+}
+
+/* Tabela */
+
+.infobox table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.infobox th,
+.infobox td {
+  padding: 0.65rem 0.8rem;
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.infobox th {
+  width: 38%;
+
+  color: var(--color-primary);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.infobox td {
+  color: var(--color-text-secondary);
+  font-size: 0.9rem;
+}
+
+.infobox tr:last-child th,
+.infobox tr:last-child td {
+  border-bottom: none;
+}
+
+/* ========================================
+   Seções da infobox
+   ======================================== */
+
+.infobox-sections {
+  display: flex;
+  flex-direction: column;
+}
+
+.infobox-section {
+  padding: 0.85rem 0;
+}
+
+.infobox-section+.infobox-section {
+  border-top: 1px solid var(--color-border-ornamental);
+}
+
+.infobox-section-title {
+  position: relative;
+
+  margin: 0;
+  padding: 0.25rem 0.8rem 0.65rem;
+
+  color: var(--color-metal-gold);
+  font-family: var(--font-heading);
+  font-size: 1.2rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+}
+
+/* Pequeno detalhe ornamental sob o título */
+
+.infobox-section-title::after {
+  content: "";
+
+  display: block;
+  width: 36px;
+  height: 1px;
+  margin: 0.45rem auto 0;
+
+  background: var(--color-metal-silver);
+  opacity: 0.55;
+}
+
+.infobox-section table {
+  margin-top: 0.1rem;
+}
+
+/* Responsividade */
+
+@media (max-width: 768px) {
+  .infobox {
+    float: none;
+    width: 100%;
+    margin: 0 0 1.5rem;
+  }
+
+  .infobox-image img {
+    max-height: 420px;
+  }
+}
+
+/* Respeita preferência por movimento reduzido */
+
+@media (prefers-reduced-motion: reduce) {
+  .infobox-variant {
+    transition: none;
+  }
+}

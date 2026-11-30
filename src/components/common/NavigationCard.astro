@@ -1,0 +1,17 @@
+
+---
+import "../../styles/common/navigation-card.css";
+
+interface Props {
+  name: string;
+  description: string;
+  href: string;
+}
+
+const { name, description, href } = Astro.props;
+---
+
+<a class="navigation-card" href={href}>
+  <span class="navigation-card-name">{name}</span>
+  <span class="navigation-card-description">{description}</span>
+</a>

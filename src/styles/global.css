@@ -1,0 +1,8 @@
+
+/* ========================================
+   NOXYS WIKI — CSS GLOBAL
+   Ponto de entrada dos estilos
+   ======================================== */
+
+@import "./design-tokens.css";
+@import "./base.css";

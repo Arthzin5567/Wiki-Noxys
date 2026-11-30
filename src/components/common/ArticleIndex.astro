@@ -1,0 +1,62 @@
+---
+import { getCollection } from "astro:content";
+import MainLayout from "../../layouts/MainLayout.astro";
+import ArticleCard from "./ArticleCard.astro";
+import "../../styles/pages/article-index.css";
+
+type ArticleType =
+  | "character"
+  | "creature"
+  | "entity"
+  | "location"
+  | "organization"
+  | "concept"
+  | "ability";
+
+interface Props {
+  title: string;
+  description: string;
+  types: ArticleType[];
+  itemLabel: string;
+  itemLabelPlural: string;
+}
+
+const { title, description, types, itemLabel, itemLabelPlural } = Astro.props;
+
+// Busca artigos publicados dos tipos solicitados.
+const articles = await getCollection("articles", ({ data }) => {
+  return !data.draft && types.includes(data.type);
+});
+
+// Organiza os artigos alfabeticamente.
+articles.sort((a, b) => a.data.title.localeCompare(b.data.title, "pt-BR"));
+---
+
+<MainLayout title={title} description={description}>
+  <main class="article-index-page">
+    <header class="page-header">
+      <h1>{title}</h1>
+
+      <p>{description}</p>
+
+      <p class="article-index-count">
+        {articles.length} {articles.length === 1 ? itemLabel : itemLabelPlural}
+      </p>
+    </header>
+
+    {articles.length > 0 ? (
+      <div class="article-list">
+        {articles.map((article) => (
+          <ArticleCard
+            id={article.id}
+            title={article.data.title}
+            description={article.data.description}
+            updatedAt={article.data.updatedAt}
+          />
+        ))}
+      </div>
+    ) : (
+      <p>Nenhum artigo foi cadastrado ainda.</p>
+    )}
+  </main>
+</MainLayout>

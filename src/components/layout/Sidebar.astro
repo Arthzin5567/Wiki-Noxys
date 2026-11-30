@@ -1,0 +1,64 @@
+---
+import { getCollection } from "astro:content";
+import { slugify } from "../../utils/slugify.mjs";
+import "../../styles/layout/sidebar.css";
+
+const articles = await getCollection("articles", ({ data }) => {
+  return !data.draft;
+});
+
+const categories = [
+  ...new Set(articles.flatMap((article) => article.data.categories)),
+].sort((a, b) => a.localeCompare(b, "pt-BR"));
+---
+
+<div class="sidebar-overlay" data-sidebar-overlay></div>
+
+<aside id="wiki-sidebar" class="wiki-sidebar" aria-label="Navegação da wiki">
+  <div class="sidebar-header">
+    <h2>Explorar Noxys</h2>
+
+    <button
+      class="close-button"
+      type="button"
+      aria-label="Fechar menu de navegação"
+      data-menu-close
+    >
+      &times;
+    </button>
+  </div>
+
+  <nav>
+    <section>
+      <h3>Navegação</h3>
+
+      <ul>
+        <li>
+          <a href="/">Página inicial</a>
+        </li>
+        <li>
+          <a href="/personagens">Personagens</a>
+        </li>
+        <li>
+          <a href="/categorias">Todas as categorias</a>
+        </li>
+      </ul>
+    </section>
+
+    <section>
+      <h3>Categorias</h3>
+
+      {categories.length > 0 ? (
+        <ul>
+          {categories.map((category) => (
+            <li>
+              <a href={`/categoria/${slugify(category)}`}>{category}</a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p>Nenhuma categoria cadastrada.</p>
+      )}
+    </section>
+  </nav>
+</aside>

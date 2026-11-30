@@ -1,0 +1,57 @@
+
+---
+import "../../styles/article/related-articles.css";
+import { getArticleSlug } from '../../utils/slugify.mjs';
+
+interface Article {
+  id: string;
+  data: {
+    title: string;
+    description: string;
+    categories: string[];
+  };
+}
+
+interface Props {
+  currentArticle: Article;
+  allArticles: Article[];
+}
+
+const { currentArticle, allArticles } = Astro.props;
+
+// Encontra artigos que compartilham categorias.
+const relatedArticles = allArticles
+  .filter((article) => article.id !== currentArticle.id)
+  .map((article) => {
+    const commonCategories = article.data.categories.filter(
+      (category) => currentArticle.data.categories.includes(category)
+    );
+
+    return {
+      article,
+      relevance: commonCategories.length,
+    };
+  })
+  .filter((item) => item.relevance > 0)
+  .sort((a, b) => b.relevance - a.relevance)
+  .slice(0, 5);
+---
+
+{relatedArticles.length > 0 && (
+  <section class="related-articles">
+    <h2>Artigos relacionados</h2>
+
+    <ul>
+      {relatedArticles.map(({ article }) => (
+        <li>
+          <a href={`/wiki/${getArticleSlug(article.id)}`}>
+            {article.data.title}
+          </a>
+
+          <p>{article.data.description}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}
+
