@@ -1,21 +1,20 @@
 ---
-import { getCollection } from "astro:content";
 import MainLayout from "../layouts/MainLayout.astro";
 import ArticleCard from "../components/common/ArticleCard.astro";
 import CategoryCard from "../components/common/CategoryCard.astro";
 import NavigationCard from "../components/common/NavigationCard.astro";
+import { getPublishedArticles } from "../utils/articles";
+import { buildCategories } from "../utils/categories";
+import "../styles/pages/home.css";
 
-// Busca todos os artigos publicados.
-const articles = await getCollection("articles", ({ data }) => {
-  return !data.draft;
-});
+const articles = await getPublishedArticles();
 
 // Artigos marcados como destaque.
 const featuredArticles = articles
   .filter((article) => article.data.featured)
   .slice(0, 4);
 
-// Artigos com data de atualização explícita.
+// Artigos com data de atualização explícita, do mais recente ao mais antigo.
 const recentArticles = articles
   .filter((article) => article.data.updatedAt)
   .sort((a, b) => {
@@ -25,32 +24,14 @@ const recentArticles = articles
   })
   .slice(0, 5);
 
-// Seleciona os personagens publicados.
-const characters = articles.filter(
-  (article) => article.data.type === "character",
-);
-// Conta quantos artigos existem em cada categoria.
-const categoryCounts = new Map<string, number>();
-
-for (const article of articles) {
-  for (const category of article.data.categories) {
-    const currentCount = categoryCounts.get(category) ?? 0;
-
-    categoryCounts.set(category, currentCount + 1);
-  }
-}
-
-// Organiza as categorias alfabeticamente.
-const categories = Array.from(categoryCounts.entries())
-  .map(([name, count]) => ({ name, count }))
-  .sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
+const categories = buildCategories(articles);
 ---
 
 <MainLayout
   title="Página inicial"
   description="Explore o universo fictício Noxys através de sua enciclopédia."
 >
-  <main>
+  <main class="home-page">
     <section class="welcome">
       <h1>Noxys Wiki</h1>
 
@@ -65,7 +46,7 @@ const categories = Array.from(categoryCounts.entries())
       <h2>Artigos em destaque</h2>
 
       {featuredArticles.length > 0 ? (
-        <ul>
+        <ul class="card-list">
           {featuredArticles.map((article) => (
             <li>
               <ArticleCard
@@ -77,7 +58,7 @@ const categories = Array.from(categoryCounts.entries())
           ))}
         </ul>
       ) : (
-        <p>Ainda não existem artigos em destaque.</p>
+        <p class="empty-state">Ainda não existem artigos em destaque.</p>
       )}
     </section>
 
@@ -85,7 +66,7 @@ const categories = Array.from(categoryCounts.entries())
       <h2>Atualizados recentemente</h2>
 
       {recentArticles.length > 0 ? (
-        <ul>
+        <ul class="card-list">
           {recentArticles.map((article) => (
             <li>
               <ArticleCard
@@ -98,7 +79,9 @@ const categories = Array.from(categoryCounts.entries())
           ))}
         </ul>
       ) : (
-        <p>Ainda não existem artigos com datas de atualização registradas.</p>
+        <p class="empty-state">
+          Ainda não existem artigos com datas de atualização registradas.
+        </p>
       )}
     </section>
 
@@ -107,13 +90,11 @@ const categories = Array.from(categoryCounts.entries())
 
       <h3>Páginas principais</h3>
 
-      <ul>
+      <ul class="card-list">
         <li>
           <NavigationCard
             name="Personagens"
-            description={`Conheça os ${characters.length} ${
-              characters.length === 1 ? "personagem" : "personagens"
-            } que habitam Noxys.`}
+            description="Conheça os personagens que habitam Noxys."
             href="/personagens"
           />
         </li>
@@ -122,15 +103,18 @@ const categories = Array.from(categoryCounts.entries())
       <h3>Categorias editoriais</h3>
 
       {categories.length > 0 ? (
-        <ul>
+        <ul class="card-list">
           {categories.map((category) => (
             <li>
-              <CategoryCard name={category.name} count={category.count} />
+              <CategoryCard
+                name={category.name}
+                count={category.articles.length}
+              />
             </li>
           ))}
         </ul>
       ) : (
-        <p>Ainda não existem categorias cadastradas.</p>
+        <p class="empty-state">Ainda não existem categorias cadastradas.</p>
       )}
     </section>
   </main>

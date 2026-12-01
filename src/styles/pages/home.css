@@ -1,0 +1,71 @@
+/* ========================================
+   NOXYS WIKI — PÁGINA INICIAL
+   ======================================== */
+
+.home-page .welcome {
+  margin-bottom: var(--spacing-2xl);
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--color-border-ornamental);
+}
+
+.home-page .welcome h1 {
+  margin: 0 0 var(--spacing-sm);
+  color: var(--color-text);
+  font-family: var(--font-heading);
+  font-size: 2.5rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.home-page .welcome p {
+  max-width: 70ch;
+  margin: 0;
+  color: var(--color-text-secondary);
+  line-height: 1.7;
+}
+
+/* Seções de conteúdo */
+
+.home-page section + section {
+  margin-top: var(--spacing-2xl);
+}
+
+.home-page section > h2 {
+  margin: 0 0 var(--spacing-lg);
+  padding-bottom: 0.75rem;
+  color: var(--color-metal-gold);
+  font-family: var(--font-heading);
+  font-size: 1.6rem;
+  font-weight: 600;
+  border-bottom: 1px solid var(--color-border-ornamental);
+}
+
+.home-page section > h3 {
+  margin: var(--spacing-xl) 0 var(--spacing-md);
+  color: var(--color-text-muted);
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Listas de cartões */
+
+.home-page .card-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: var(--spacing-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-page .card-list > li {
+  min-width: 0;
+}
+
+.home-page .empty-state {
+  margin: 0;
+  color: var(--color-text-muted);
+}

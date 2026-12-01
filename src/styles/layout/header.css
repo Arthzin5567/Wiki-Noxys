@@ -130,7 +130,7 @@
   }
 
   .header-content nav,
-  #desktop-search {
+  .desktop-search {
     display: none;
   }
 

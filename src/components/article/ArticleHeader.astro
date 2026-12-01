@@ -1,13 +1,16 @@
 ---
 import "../../styles/article/article-header.css";
+import { categoryHref } from "../../utils/categories";
+
 interface Props {
   title: string;
   description: string;
   type: string;
   categories: string[];
+  aliases?: string[];
 }
 
-const { title, description, type, categories } = Astro.props;
+const { title, description, type, categories, aliases = [] } = Astro.props;
 
 const typeLabels: Record<string, string> = {
   character: "Personagem",
@@ -29,8 +32,24 @@ const typeLabel = typeLabels[type] ?? type;
 
   <p class="description">{description}</p>
 
+  {aliases.length > 0 && (
+    <p class="aliases">
+      <span data-pagefind-ignore>Também conhecido como:</span>
+      <span data-pagefind-meta="aliases">{aliases.join(", ")}</span>
+    </p>
+  )}
+
   {categories.length > 0 && (
-    <p class="categories">Categorias: {categories.join(" · ")}</p>
+    <nav class="categories" aria-label="Categorias do artigo">
+      <span data-pagefind-ignore>Categorias:</span>
+
+      <ul>
+        {categories.map((category) => (
+          <li>
+            <a href={categoryHref(category)}>{category}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
   )}
 </header>
-

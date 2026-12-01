@@ -52,7 +52,69 @@
   line-height: 1.7;
 }
 
+/* Nomes alternativos */
+
+.article-header .aliases {
+  margin: 0.75rem 0 0;
+
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+
+.article-header .aliases [data-pagefind-meta] {
+  color: var(--color-text-secondary);
+  font-style: italic;
+}
+
+/* Categorias do artigo */
+
 .article-header .categories {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+
+  margin-top: 1rem;
+
   color: var(--color-text-muted);
   font-size: 0.85rem;
+}
+
+.article-header .categories ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.article-header .categories a {
+  display: inline-block;
+  padding: 0.2rem 0.65rem;
+
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+
+  color: var(--color-text-secondary);
+  text-decoration: none;
+
+  transition:
+    background var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.article-header .categories a:hover {
+  background: var(--color-surface-hover);
+  border-color: var(--color-metal-gold);
+  color: var(--color-primary-hover);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .article-header .categories a {
+    transition: none;
+  }
 }

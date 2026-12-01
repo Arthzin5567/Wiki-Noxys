@@ -1,15 +1,22 @@
 ---
-import { getCollection } from "astro:content";
-import { slugify } from "../../utils/slugify.mjs";
+import { getPublishedArticles } from "../../utils/articles";
+import { buildCategories, categoryHref } from "../../utils/categories";
 import "../../styles/layout/sidebar.css";
 
-const articles = await getCollection("articles", ({ data }) => {
-  return !data.draft;
-});
+const categories = buildCategories(await getPublishedArticles());
 
-const categories = [
-  ...new Set(articles.flatMap((article) => article.data.categories)),
-].sort((a, b) => a.localeCompare(b, "pt-BR"));
+// Remove a barra final para comparar caminhos de forma consistente.
+const currentPath = Astro.url.pathname.replace(/\/$/, "") || "/";
+
+// Marca o link da página atual para leitores de tela e para o estilo visual.
+function ariaCurrent(href: string) {
+  const isCurrent =
+    href === "/"
+      ? currentPath === "/"
+      : currentPath === href || currentPath.startsWith(`${href}/`);
+
+  return isCurrent ? "page" : undefined;
+}
 ---
 
 <div class="sidebar-overlay" data-sidebar-overlay></div>
@@ -34,13 +41,13 @@ const categories = [
 
       <ul>
         <li>
-          <a href="/">Página inicial</a>
+          <a href="/" aria-current={ariaCurrent("/")}>Página inicial</a>
         </li>
         <li>
-          <a href="/personagens">Personagens</a>
+          <a href="/personagens" aria-current={ariaCurrent("/personagens")}>Personagens</a>
         </li>
         <li>
-          <a href="/categorias">Todas as categorias</a>
+          <a href="/categorias" aria-current={ariaCurrent("/categorias")}>Todas as categorias</a>
         </li>
       </ul>
     </section>
@@ -52,7 +59,12 @@ const categories = [
         <ul>
           {categories.map((category) => (
             <li>
-              <a href={`/categoria/${slugify(category)}`}>{category}</a>
+              <a
+                href={categoryHref(category.name)}
+                aria-current={ariaCurrent(categoryHref(category.name))}
+              >
+                {category.name}
+              </a>
             </li>
           ))}
         </ul>

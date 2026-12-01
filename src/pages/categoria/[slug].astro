@@ -1,73 +1,50 @@
 ---
 import "../../styles/pages/category.css";
-import { getCollection } from "astro:content";
 import MainLayout from "../../layouts/MainLayout.astro";
-import { slugify } from "../../utils/slugify.mjs";
 import ArticleCard from "../../components/common/ArticleCard.astro";
+import { getPublishedArticles } from "../../utils/articles";
+import { buildCategories } from "../../utils/categories";
+import { formatCount } from "../../utils/format";
 
 export async function getStaticPaths() {
-  const articles = await getCollection("articles", ({ data }) => {
-    return !data.draft;
-  });
+  const categories = buildCategories(await getPublishedArticles());
 
-  const categoryMap = new Map<string, { name: string; articleIds: string[] }>();
-
-  for (const article of articles) {
-    for (const category of article.data.categories) {
-      const slug = slugify(category);
-
-      const entry = categoryMap.get(slug) ?? {
-        name: category,
-        articleIds: [],
-      };
-
-      entry.articleIds.push(article.id);
-
-      categoryMap.set(slug, entry);
-    }
-  }
-
-  return Array.from(categoryMap.entries()).map(([slug, entry]) => {
-    return {
-      params: { slug },
-      props: {
-        category: entry.name,
-        articles: articles.filter((article) =>
-          entry.articleIds.includes(article.id),
-        ),
-      },
-    };
-  });
+  return categories.map((category) => ({
+    params: { slug: category.slug },
+    props: { category },
+  }));
 }
 
-const { category, articles } = Astro.props;
+const { category } = Astro.props;
 ---
 
 <MainLayout
-  title={category}
-  description={`Artigos da categoria ${category} na Noxys Wiki.`}
+  title={category.name}
+  description={`Artigos da categoria ${category.name} na Noxys Wiki.`}
 >
   <main class="category-page">
     <a href="/categorias">← Todas as categorias</a>
 
     <header class="page-header">
-      <h1>{category}</h1>
+      <h1>{category.name}</h1>
       <p>
-        {articles.length}{" "}
-        {articles.length === 1 ? "artigo encontrado" : "artigos encontrados"}
-        nesta categoria.
+        {formatCount(
+          category.articles.length,
+          "artigo encontrado",
+          "artigos encontrados",
+        )} nesta categoria.
       </p>
     </header>
 
     <div class="article-list">
-      {articles.map((article) => (
+      {category.articles.map((article) => (
         <ArticleCard
           id={article.id}
           title={article.data.title}
           description={article.data.description}
+          updatedAt={article.data.updatedAt}
         />
       ))}
     </div>
   </main>
 </MainLayout>
-

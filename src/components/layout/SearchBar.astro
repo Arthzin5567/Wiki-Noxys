@@ -1,14 +1,17 @@
-
 ---
 import "../../styles/common/search-bar.css";
+
 interface Props {
+  /** Id do campo de pesquisa. Deve ser único na página. */
   id: string;
+  /** Classe extra aplicada ao contêiner (ex.: para ocultar em telas pequenas). */
+  class?: string;
 }
 
-const { id } = Astro.props;
+const { id, class: className } = Astro.props;
 ---
 
-<div class="search-container">
+<div class:list={["search-container", className]}>
   <form class="search-form" role="search" action="/busca" method="GET">
     <label class="visually-hidden" for={id}>
       Pesquisar na Noxys Wiki
@@ -41,4 +44,3 @@ const { id } = Astro.props;
     </button>
   </form>
 </div>
-
