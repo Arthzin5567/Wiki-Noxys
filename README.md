@@ -132,3 +132,7 @@ Convenções:
 - Coleção única `articles`; categorias editoriais são independentes do tipo.
 - Navegação e listagens derivam da coleção, sem listas mantidas à mão.
 - JavaScript no navegador apenas onde é necessário (menu mobile, busca, visualizador de imagens).
+
+## Documentação
+
+Visão técnica completa em [docs/DOCUMENTACAO_TECNICA.md](docs/DOCUMENTACAO_TECNICA.md).
