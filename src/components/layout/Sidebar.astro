@@ -1,22 +1,20 @@
 ---
 import { getPublishedArticles } from "../../utils/articles";
 import { buildCategories, categoryHref } from "../../utils/categories";
-import { sectionList } from "../../utils/navigation";
+import {
+  isCurrentPath,
+  normalizePath,
+  sectionList,
+} from "../../utils/navigation";
 import "../../styles/layout/sidebar.css";
 
 const categories = buildCategories(await getPublishedArticles());
 
-// Remove a barra final para comparar caminhos de forma consistente.
-const currentPath = Astro.url.pathname.replace(/\/$/, "") || "/";
+const currentPath = normalizePath(Astro.url.pathname);
 
 // Marca o link da página atual para leitores de tela e para o estilo visual.
 function ariaCurrent(href: string) {
-  const isCurrent =
-    href === "/"
-      ? currentPath === "/"
-      : currentPath === href || currentPath.startsWith(`${href}/`);
-
-  return isCurrent ? "page" : undefined;
+  return isCurrentPath(currentPath, href) ? "page" : undefined;
 }
 ---
 

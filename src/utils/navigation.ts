@@ -1,7 +1,6 @@
-import type { Article } from "./articles";
+import type { ArticleType } from "./article-types";
 
-/** Tipos de artigo aceitos, derivados do schema (content.config.ts). */
-export type ArticleType = Article["data"]["type"];
+export type { ArticleType };
 
 export interface ContentSection {
   /** Nome usado em menus, títulos e breadcrumbs. */
@@ -100,4 +99,19 @@ export function countInSection(
 ): number {
   return articles.filter((article) => section.types.includes(article.data.type))
     .length;
+}
+
+/** Remove a barra final de um caminho ("/mundo/" → "/mundo"); vazio vira "/". */
+export function normalizePath(pathname: string): string {
+  return pathname.replace(/\/$/, "") || "/";
+}
+
+/**
+ * Indica se `href` corresponde à página atual ou a uma página dentro dele.
+ * A raiz "/" só corresponde a si mesma.
+ */
+export function isCurrentPath(currentPath: string, href: string): boolean {
+  if (href === "/") return currentPath === "/";
+
+  return currentPath === href || currentPath.startsWith(`${href}/`);
 }

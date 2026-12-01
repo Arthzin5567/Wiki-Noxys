@@ -11,6 +11,7 @@ Enciclopédia estática do universo fictício **Noxys**: artigos, categorias, in
 | Markdown | Conteúdo dos artigos |
 | Zod | Validação do frontmatter (`src/content.config.ts`) |
 | [Pagefind](https://pagefind.app) | Busca local sobre o site gerado |
+| Vitest | Testes unitários das funções puras de `src/utils/` |
 | CSS convencional | Estilos, com tokens em `src/styles/design-tokens.css` |
 
 Requer **Node.js 22.23.4 ou superior**.
@@ -21,13 +22,15 @@ Requer **Node.js 22.23.4 ou superior**.
 npm install
 npm run dev       # servidor de desenvolvimento (http://localhost:4321)
 npm run check     # diagnósticos Astro/TypeScript
+npm test          # testes automatizados (Vitest), execução única
+npm run test:watch  # testes em modo contínuo, reexecuta ao salvar
 npm run build     # gera dist/ e o índice de busca (Pagefind)
 npm run preview   # serve o resultado do build
 ```
 
 A busca só funciona depois do `build`, porque o índice do Pagefind é criado a partir de `dist/`. Para testá-la, use `npm run build` seguido de `npm run preview`.
 
-Antes de cada commit, rode `npm run check && npm run build`.
+Antes de cada commit, rode `npm run check && npm test && npm run build`.
 
 ## Estrutura
 
@@ -51,9 +54,10 @@ public/                 # fontes, ícones e imagens servidos diretamente
 
 | Arquivo | Responsabilidade |
 |---|---|
+| `article-types.ts` | Lista dos tipos de artigo; o schema, a navegação e os rótulos derivam dela |
 | `articles.ts` | Único ponto de acesso aos artigos publicados (exclui `draft: true`) |
 | `categories.ts` | Agrupa artigos por categoria e monta as URLs de categoria |
-| `navigation.ts` | Seções da wiki, usadas por sidebar, home, breadcrumbs e páginas de índice |
+| `navigation.ts` | Seções da wiki (sidebar, home, breadcrumbs, páginas de índice) e detecção da página atual |
 | `format.ts` | Formatação de contagens (singular/plural) |
 | `slugify.mjs` | Geração de slugs |
 | `remark-wiki-links.mjs` | Plugin Remark que transforma `[[links]]` em links HTML |
@@ -101,9 +105,25 @@ Texto do artigo.
 
 ## Adicionando um novo tipo de artigo
 
-1. Inclua o tipo no `z.enum` de `src/content.config.ts`.
-2. Associe-o a uma seção em `src/utils/navigation.ts`. Sem isso, o build falha com uma mensagem indicando o que falta.
-3. Se quiser um rótulo no singular no cabeçalho do artigo, acrescente-o em `typeLabels` (`src/components/article/ArticleHeader.astro`).
+1. Inclua o tipo em `articleTypes` (`src/utils/article-types.ts`). O schema passa a aceitá-lo.
+2. Associe-o a uma seção em `src/utils/navigation.ts`. Sem isso, o teste de navegação falha.
+3. Acrescente o rótulo em `typeLabels` (`src/components/article/ArticleHeader.astro`). O TypeScript acusa erro enquanto faltar.
+
+## Testes
+
+Os testes ficam ao lado do código que verificam (`src/utils/*.test.ts`) e cobrem as funções puras: `slugify`, `categories`, `navigation`, `format`, `validate-wiki-links` e `remark-wiki-links`.
+
+```bash
+npm test             # roda tudo uma vez
+npm run test:watch   # reexecuta ao salvar
+```
+
+Convenções:
+
+- Um arquivo de teste por módulo, com o mesmo nome (`categories.ts` → `categories.test.ts`).
+- Nomes de teste descrevem o comportamento esperado, em português.
+- Comportamento ainda não implementado fica registrado com `it.todo(...)`, em vez de ser esquecido.
+- Lógica nova que não depende de Astro deve ir para `src/utils/`, para poder ser testada.
 
 ## Decisões de arquitetura
 
