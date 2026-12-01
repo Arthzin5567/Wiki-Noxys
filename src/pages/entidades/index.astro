@@ -1,11 +1,14 @@
 ---
 import ArticleIndex from "../../components/common/ArticleIndex.astro";
+import { sections } from "../../utils/navigation";
+
+const section = sections.entities;
 ---
 
 <ArticleIndex
-  title="Entidades"
-  description="Conheça as entidades presentes no universo de Noxys."
-  types={["entity"]}
+  title={section.name}
+  description={section.description}
+  types={section.types}
   itemLabel="entidade encontrada"
   itemLabelPlural="entidades encontradas"
 />

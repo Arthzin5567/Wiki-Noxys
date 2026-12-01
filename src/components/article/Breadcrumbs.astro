@@ -1,24 +1,15 @@
-
 ---
 import "../../styles/article/breadcrumbs.css";
+import { sectionForType, type ArticleType } from "../../utils/navigation";
+
 interface Props {
   title: string;
-  type: string;
+  type: ArticleType;
 }
 
 const { title, type } = Astro.props;
 
-const typeLabels: Record<string, string> = {
-  character: 'Personagens',
-  creature: 'Criaturas',
-  entity: 'Entidades',
-  location: 'Locais',
-  organization: 'Organizações',
-  concept: 'Conceitos',
-  ability: 'Habilidades',
-};
-
-const typeLabel = typeLabels[type] ?? 'Artigos';
+const section = sectionForType(type);
 ---
 
 <nav class="breadcrumbs" aria-label="Navegação estrutural">
@@ -26,11 +17,9 @@ const typeLabel = typeLabels[type] ?? 'Artigos';
 
   <span aria-hidden="true">/</span>
 
-  <span>{typeLabel}</span>
+  <a href={section.href}>{section.name}</a>
 
   <span aria-hidden="true">/</span>
 
   <span class="current" aria-current="page">{title}</span>
 </nav>
-
-

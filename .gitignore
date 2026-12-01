@@ -1,1 +1,17 @@
+# Saída de build e cache do Astro
+dist/
 .astro/
+
+# Dependências
+node_modules/
+
+# Variáveis de ambiente
+.env
+.env.*
+!.env.example
+
+# Logs
+npm-debug.log*
+
+# Sistema operacional
+.DS_Store

@@ -1,17 +1,10 @@
 ---
-import { getCollection } from "astro:content";
 import MainLayout from "../../layouts/MainLayout.astro";
 import ArticleCard from "./ArticleCard.astro";
+import { getPublishedArticles, type Article } from "../../utils/articles";
+import { formatCount } from "../../utils/format";
+import type { ArticleType } from "../../utils/navigation";
 import "../../styles/pages/article-index.css";
-
-type ArticleType =
-  | "character"
-  | "creature"
-  | "entity"
-  | "location"
-  | "organization"
-  | "concept"
-  | "ability";
 
 interface Props {
   title: string;
@@ -19,17 +12,18 @@ interface Props {
   types: ArticleType[];
   itemLabel: string;
   itemLabelPlural: string;
+  /** Filtro adicional, aplicado depois do filtro por tipo. */
+  filter?: (article: Article) => boolean;
 }
 
-const { title, description, types, itemLabel, itemLabelPlural } = Astro.props;
+const { title, description, types, itemLabel, itemLabelPlural, filter } =
+  Astro.props;
 
-// Busca artigos publicados dos tipos solicitados.
-const articles = await getCollection("articles", ({ data }) => {
-  return !data.draft && types.includes(data.type);
-});
-
-// Organiza os artigos alfabeticamente.
-articles.sort((a, b) => a.data.title.localeCompare(b.data.title, "pt-BR"));
+// Artigos publicados dos tipos solicitados, em ordem alfabética.
+const articles = (await getPublishedArticles())
+  .filter((article) => types.includes(article.data.type))
+  .filter((article) => filter?.(article) ?? true)
+  .sort((a, b) => a.data.title.localeCompare(b.data.title, "pt-BR"));
 ---
 
 <MainLayout title={title} description={description}>
@@ -40,7 +34,7 @@ articles.sort((a, b) => a.data.title.localeCompare(b.data.title, "pt-BR"));
       <p>{description}</p>
 
       <p class="article-index-count">
-        {articles.length} {articles.length === 1 ? itemLabel : itemLabelPlural}
+        {formatCount(articles.length, itemLabel, itemLabelPlural)}
       </p>
     </header>
 

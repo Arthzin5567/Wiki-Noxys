@@ -1,20 +1,19 @@
 ---
-import { getCollection, render } from "astro:content";
+import { render } from "astro:content";
 import MainLayout from "../../layouts/MainLayout.astro";
 import ImageViewer from "../../components/common/ImageViewer.astro";
 
 import ArticleHeader from "../../components/article/ArticleHeader.astro";
 import InfoBox from "../../components/article/InfoBox.astro";
 import TableOfContents from "../../components/article/TableOfContents.astro";
-import { getArticleSlug } from "../../utils/slugify.mjs";
-import { validateWikiLinks } from "../../utils/validate-wiki-links.mjs";
 import Breadcrumbs from "../../components/article/Breadcrumbs.astro";
 import RelatedArticles from "../../components/article/RelatedArticles.astro";
+import { getPublishedArticles } from "../../utils/articles";
+import { getArticleSlug } from "../../utils/slugify.mjs";
+import { validateWikiLinks } from "../../utils/validate-wiki-links.mjs";
 
 export async function getStaticPaths() {
-  const articles = await getCollection("articles", ({ data }) => {
-    return !data.draft;
-  });
+  const articles = await getPublishedArticles();
 
   const issues = validateWikiLinks(articles);
 
@@ -42,9 +41,7 @@ export async function getStaticPaths() {
   });
 }
 
-const allArticles = await getCollection("articles", ({ data }) => {
-  return !data.draft;
-});
+const allArticles = await getPublishedArticles();
 
 const { article } = Astro.props;
 const { Content, headings } = await render(article);
@@ -54,9 +51,6 @@ const { title, description, type, categories, aliases, infobox } = article.data;
 
 <MainLayout title={title} description={description}>
   <main data-pagefind-body>
-    {aliases.length > 0 && (
-      <span data-pagefind-meta="aliases">{aliases.join(", ")}</span>
-    )}
     <Breadcrumbs title={title} type={type} />
 
     <ArticleHeader
@@ -64,6 +58,7 @@ const { title, description, type, categories, aliases, infobox } = article.data;
       description={description}
       type={type}
       categories={categories}
+      aliases={aliases}
     />
 
     {infobox && (

@@ -1,1 +1,114 @@
-# Wiki-Noxys
+# Noxys Wiki
+
+Enciclopédia estática do universo fictício **Noxys**: artigos, categorias, infoboxes, índice de conteúdo, links internos e busca local. Os arquivos Markdown são a fonte de verdade do conteúdo; não há backend nem banco de dados.
+
+## Tecnologias
+
+| Tecnologia | Uso |
+|---|---|
+| [Astro](https://astro.build) 7 | Páginas, layouts, componentes e geração estática |
+| TypeScript (modo `strict`) | Lógica e tipagem |
+| Markdown | Conteúdo dos artigos |
+| Zod | Validação do frontmatter (`src/content.config.ts`) |
+| [Pagefind](https://pagefind.app) | Busca local sobre o site gerado |
+| CSS convencional | Estilos, com tokens em `src/styles/design-tokens.css` |
+
+Requer **Node.js 22.23.4 ou superior**.
+
+## Como rodar
+
+```bash
+npm install
+npm run dev       # servidor de desenvolvimento (http://localhost:4321)
+npm run check     # diagnósticos Astro/TypeScript
+npm run build     # gera dist/ e o índice de busca (Pagefind)
+npm run preview   # serve o resultado do build
+```
+
+A busca só funciona depois do `build`, porque o índice do Pagefind é criado a partir de `dist/`. Para testá-la, use `npm run build` seguido de `npm run preview`.
+
+Antes de cada commit, rode `npm run check && npm run build`.
+
+## Estrutura
+
+```text
+src/
+├── components/
+│   ├── article/   # cabeçalho, infobox, índice, breadcrumbs, relacionados
+│   ├── common/    # cartões, índice de artigos, visualizador de imagens
+│   └── layout/    # header, sidebar, rodapé, barra de busca
+├── content/articles/   # artigos em Markdown, em subpastas por tipo
+├── layouts/            # MainLayout
+├── pages/              # rotas
+├── scripts/            # JavaScript de navegador (menu mobile, busca, imagens)
+├── styles/             # CSS global e por componente/página
+├── utils/              # lógica reutilizável (ver abaixo)
+└── content.config.ts   # schema da coleção
+public/                 # fontes, ícones e imagens servidos diretamente
+```
+
+### Utilitários (`src/utils/`)
+
+| Arquivo | Responsabilidade |
+|---|---|
+| `articles.ts` | Único ponto de acesso aos artigos publicados (exclui `draft: true`) |
+| `categories.ts` | Agrupa artigos por categoria e monta as URLs de categoria |
+| `navigation.ts` | Seções da wiki, usadas por sidebar, home, breadcrumbs e páginas de índice |
+| `format.ts` | Formatação de contagens (singular/plural) |
+| `slugify.mjs` | Geração de slugs |
+| `remark-wiki-links.mjs` | Plugin Remark que transforma `[[links]]` em links HTML |
+| `validate-wiki-links.mjs` | Avisa no build sobre links internos quebrados e slugs duplicados |
+
+## Escrevendo artigos
+
+Cada artigo é um arquivo `.md` em `src/content/articles/`. A subpasta organiza os arquivos, mas **o tipo vem do frontmatter** e a URL usa apenas o nome do arquivo: `characters/mintaka-petra.md` vira `/wiki/mintaka-petra`. Por isso, nomes de arquivo devem ser únicos em toda a coleção.
+
+```md
+---
+title: "Mintaka Petra"
+description: "Descrição resumida, usada em cartões e na busca."
+type: "character"        # character | creature | entity | location | organization | concept | ability
+aliases:
+  - "Mintaka"
+categories:
+  - "Nobreza"
+featured: false          # destaque na página inicial
+draft: false             # true oculta o artigo de todo o site
+updatedAt: 2026-11-30    # opcional; alimenta "Atualizados recentemente"
+infobox:
+  image:
+    src: "/images/characters/mintaka-petra.png"
+    alt: "Descrição da imagem"
+    variants:            # opcional: versões alternativas da imagem
+      - label: "Infância"
+        src: "/images/characters/mintaka-petra-crianca.png"
+  sections:
+    - title: "Informações gerais"
+      fields:
+        - label: "Espécie"
+          value: "Noxyana"
+---
+
+## Introdução
+
+Texto do artigo.
+```
+
+- **Locais:** reinos usam `location: { kind: "realm" }` e aparecem em `/mundo/reinos`. Províncias usam `kind: "province"` com `parentRealm`.
+- **Links internos:** `[[Mintaka Petra]]` ou `[[mintaka-petra|texto do link]]`. Links para artigos inexistentes geram aviso no build.
+- **Imagens:** coloque os arquivos em `public/images/` e referencie com caminho iniciado por `/`. Em imagens do corpo, o texto entre aspas após o caminho vira legenda: `![Alt](/images/x.png "Legenda")`.
+- **Categorias:** são texto livre. Cada nome gera uma página em `/categoria/<slug>`; grafias diferentes do mesmo nome ("Magia" e "magia") são tratadas como a mesma categoria.
+
+## Adicionando um novo tipo de artigo
+
+1. Inclua o tipo no `z.enum` de `src/content.config.ts`.
+2. Associe-o a uma seção em `src/utils/navigation.ts`. Sem isso, o build falha com uma mensagem indicando o que falta.
+3. Se quiser um rótulo no singular no cabeçalho do artigo, acrescente-o em `typeLabels` (`src/components/article/ArticleHeader.astro`).
+
+## Decisões de arquitetura
+
+- Uma única wiki, site estático, sem backend.
+- Markdown puro (sem MDX): o conteúdo não depende dos componentes.
+- Coleção única `articles`; categorias editoriais são independentes do tipo.
+- Navegação e listagens derivam da coleção, sem listas mantidas à mão.
+- JavaScript no navegador apenas onde é necessário (menu mobile, busca, visualizador de imagens).

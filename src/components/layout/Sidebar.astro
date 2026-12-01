@@ -1,6 +1,7 @@
 ---
 import { getPublishedArticles } from "../../utils/articles";
 import { buildCategories, categoryHref } from "../../utils/categories";
+import { sectionList } from "../../utils/navigation";
 import "../../styles/layout/sidebar.css";
 
 const categories = buildCategories(await getPublishedArticles());
@@ -44,11 +45,24 @@ function ariaCurrent(href: string) {
           <a href="/" aria-current={ariaCurrent("/")}>Página inicial</a>
         </li>
         <li>
-          <a href="/personagens" aria-current={ariaCurrent("/personagens")}>Personagens</a>
+          <a href="/categorias" aria-current={ariaCurrent("/categorias")}>
+            Todas as categorias
+          </a>
         </li>
-        <li>
-          <a href="/categorias" aria-current={ariaCurrent("/categorias")}>Todas as categorias</a>
-        </li>
+      </ul>
+    </section>
+
+    <section>
+      <h3>Enciclopédia</h3>
+
+      <ul>
+        {sectionList.map((section) => (
+          <li>
+            <a href={section.href} aria-current={ariaCurrent(section.href)}>
+              {section.name}
+            </a>
+          </li>
+        ))}
       </ul>
     </section>
 

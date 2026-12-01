@@ -1,11 +1,14 @@
 ---
 import ArticleIndex from "../../components/common/ArticleIndex.astro";
+import { sections } from "../../utils/navigation";
+
+const section = sections.bestiary;
 ---
 
 <ArticleIndex
-  title="Bestiário"
-  description="Conheça as criaturas e os seres que habitam o universo de Noxys."
-  types={["creature"]}
+  title={section.name}
+  description={section.description}
+  types={section.types}
   itemLabel="criatura encontrada"
   itemLabelPlural="criaturas encontradas"
 />

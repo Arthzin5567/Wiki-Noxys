@@ -1,0 +1,12 @@
+---
+import ArticleIndex from "../../../components/common/ArticleIndex.astro";
+---
+
+<ArticleIndex
+  title="Reinos"
+  description="Explore os reinos de Noxys, seus territórios e as províncias que os compõem."
+  types={["location"]}
+  filter={(article) => article.data.location?.kind === "realm"}
+  itemLabel="reino encontrado"
+  itemLabelPlural="reinos encontrados"
+/>

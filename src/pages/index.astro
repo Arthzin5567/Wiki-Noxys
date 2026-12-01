@@ -5,6 +5,8 @@ import CategoryCard from "../components/common/CategoryCard.astro";
 import NavigationCard from "../components/common/NavigationCard.astro";
 import { getPublishedArticles } from "../utils/articles";
 import { buildCategories } from "../utils/categories";
+import { formatCount } from "../utils/format";
+import { countInSection, sectionList } from "../utils/navigation";
 import "../styles/pages/home.css";
 
 const articles = await getPublishedArticles();
@@ -91,13 +93,20 @@ const categories = buildCategories(articles);
       <h3>Páginas principais</h3>
 
       <ul class="card-list">
-        <li>
-          <NavigationCard
-            name="Personagens"
-            description="Conheça os personagens que habitam Noxys."
-            href="/personagens"
-          />
-        </li>
+        {sectionList.map((section) => (
+          <li>
+            <NavigationCard
+              name={section.name}
+              description={section.description}
+              href={section.href}
+              meta={formatCount(
+                countInSection(articles, section),
+                section.noun[0],
+                section.noun[1],
+              )}
+            />
+          </li>
+        ))}
       </ul>
 
       <h3>Categorias editoriais</h3>
