@@ -1,8 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { validateWikiLinks } from "./validate-wiki-links.mjs";
+import { stripCode, validateWikiLinks } from "./validate-wiki-links.mjs";
 
 function article(id: string, body?: string) {
   return { id, body };
+}
+
+// Evita escrever crases literais dentro dos textos de teste.
+const CERCA = "```";
+const CERCA_LONGA = "````";
+const TIL = "~~~";
+
+function linhas(...partes: string[]) {
+  return partes.join("\n");
 }
 
 describe("validateWikiLinks", () => {
@@ -47,9 +56,7 @@ describe("validateWikiLinks", () => {
   });
 
   it("encontra vários links no mesmo texto", () => {
-    const issues = validateWikiLinks([
-      article("a.md", "[[x]] [[y]] [[z]]"),
-    ]);
+    const issues = validateWikiLinks([article("a.md", "[[x]] [[y]] [[z]]")]);
 
     expect(issues).toHaveLength(3);
   });
@@ -74,7 +81,84 @@ describe("validateWikiLinks", () => {
     expect(validateWikiLinks([])).toEqual([]);
   });
 
-  // O plugin remark ignora [[links]] dentro de código, mas o validador lê o texto
-  // bruto e os trata como links reais (falso positivo).
-  it.todo("ignora [[links]] dentro de código, como faz o plugin remark");
+  describe("links dentro de código", () => {
+    it("ignora [[links]] em bloco de código cercado", () => {
+      const corpo = linhas(CERCA, "[[inexistente]]", CERCA);
+
+      expect(validateWikiLinks([article("a.md", corpo)])).toEqual([]);
+    });
+
+    it("ignora [[links]] em bloco cercado com til", () => {
+      const corpo = linhas(TIL, "[[inexistente]]", TIL);
+
+      expect(validateWikiLinks([article("a.md", corpo)])).toEqual([]);
+    });
+
+    it("ignora [[links]] em código em linha", () => {
+      const corpo = "Use `[[inexistente]]` para criar um link.";
+
+      expect(validateWikiLinks([article("a.md", corpo)])).toEqual([]);
+    });
+
+    it("ignora [[links]] em código em linha com crases duplas", () => {
+      const corpo = "Use ``[[inexistente]]`` aqui.";
+
+      expect(validateWikiLinks([article("a.md", corpo)])).toEqual([]);
+    });
+
+    it("continua validando links fora do código no mesmo texto", () => {
+      const corpo = linhas(
+        "Antes [[quebrado-antes]].",
+        CERCA,
+        "[[dentro-do-codigo]]",
+        CERCA,
+        "Depois [[quebrado-depois]] e `[[em-linha]]`.",
+      );
+
+      const issues = validateWikiLinks([article("a.md", corpo)]);
+
+      expect(issues).toHaveLength(2);
+      expect(issues[0]).toContain("quebrado-antes");
+      expect(issues[1]).toContain("quebrado-depois");
+    });
+  });
+});
+
+describe("stripCode", () => {
+  it("mantém texto sem código", () => {
+    expect(stripCode("Texto [[lua]] simples.")).toBe("Texto [[lua]] simples.");
+  });
+
+  it("remove o bloco cercado, inclusive a linha de linguagem", () => {
+    const resultado = stripCode(
+      linhas("antes", CERCA + "md", "[[x]]", CERCA, "depois"),
+    );
+
+    expect(resultado).toBe("antes\ndepois");
+  });
+
+  it("só fecha o bloco com cerco do mesmo tipo e tamanho igual ou maior", () => {
+    const resultado = stripCode(
+      linhas(
+        CERCA_LONGA,
+        CERCA,
+        "[[ainda-dentro]]",
+        CERCA,
+        CERCA_LONGA,
+        "[[fora]]",
+      ),
+    );
+
+    expect(resultado).toBe("[[fora]]");
+  });
+
+  it("trata bloco sem fechamento como código até o fim do texto", () => {
+    const resultado = stripCode(linhas("antes", CERCA, "[[x]]", "[[y]]"));
+
+    expect(resultado).toBe("antes");
+  });
+
+  it("não confunde crases soltas com código em linha", () => {
+    expect(stripCode("uma ` solta e [[lua]]")).toBe("uma ` solta e [[lua]]");
+  });
 });
