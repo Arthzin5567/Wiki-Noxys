@@ -107,3 +107,87 @@ button {
   font-weight: 300 700;
   font-display: swap;
 }
+
+/* Link de salto para o conteúdo (visível só ao receber foco) */
+.skip-link {
+  position: absolute;
+  top: -4rem;
+  left: var(--spacing-md);
+  z-index: 2000;
+
+  padding: 0.6rem 1rem;
+
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-metal-gold);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  text-decoration: none;
+
+  transition: top var(--transition-fast);
+}
+
+.skip-link:focus {
+  top: var(--spacing-md);
+}
+
+/* O destino do salto recebe foco por código, sem contorno visual */
+.page-content:focus {
+  outline: none;
+}
+
+/* Respeita a preferência do sistema por menos movimento */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Link de salto para o conteúdo (visível só ao receber foco) */
+.skip-link {
+  position: absolute;
+  top: -4rem;
+  left: var(--spacing-md);
+  z-index: 2000;
+
+  padding: 0.6rem 1rem;
+
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-metal-gold);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  text-decoration: none;
+
+  transition: top var(--transition-fast);
+}
+
+.skip-link:focus {
+  top: var(--spacing-md);
+}
+
+/* O destino do salto recebe foco por código, sem contorno visual */
+.page-content:focus {
+  outline: none;
+}
+
+/* Respeita a preferência do sistema por menos movimento */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

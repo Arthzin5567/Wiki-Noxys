@@ -26,12 +26,14 @@ const { title, description } = Astro.props;
   </head>
 
   <body>
+    <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+
     <Header />
 
     <div class="page-layout">
       <Sidebar />
 
-      <div class="page-content">
+      <div class="page-content" id="conteudo" tabindex="-1">
         <slot />
       </div>
     </div>

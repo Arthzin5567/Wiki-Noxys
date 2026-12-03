@@ -1,0 +1,104 @@
+/* ========================================
+   NOXYS WIKI — PÁGINAS INFORMATIVAS
+   Sobre e página 404
+   ======================================== */
+
+.info-page .page-header {
+  margin: 1rem 0 2rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--color-border-ornamental);
+}
+
+.info-page .page-header h1 {
+  margin: 0 0 var(--spacing-sm);
+  color: var(--color-text);
+  font-family: var(--font-heading);
+  font-size: 2.5rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.info-page .page-header p {
+  max-width: 70ch;
+  margin: 0;
+  color: var(--color-text-muted);
+  line-height: 1.6;
+}
+
+/* Código do erro, no mesmo estilo do rótulo de tipo dos artigos */
+
+.info-page .page-header .error-code {
+  margin-bottom: var(--spacing-xs);
+  color: var(--color-metal-gold);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* Seções */
+
+.info-page section + section {
+  margin-top: var(--spacing-2xl);
+}
+
+.info-page section > h2 {
+  margin: 0 0 var(--spacing-lg);
+  padding-bottom: 0.75rem;
+  color: var(--color-metal-gold);
+  font-family: var(--font-heading);
+  font-size: 1.6rem;
+  font-weight: 600;
+  border-bottom: 1px solid var(--color-border-ornamental);
+}
+
+.info-page section > p,
+.info-page section > ul:not(.card-list) {
+  max-width: 70ch;
+  color: var(--color-text-secondary);
+  line-height: 1.7;
+}
+
+.info-page section > p {
+  margin: 0 0 var(--spacing-md);
+}
+
+.info-page section > ul:not(.card-list) {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.info-page section > ul:not(.card-list) li + li {
+  margin-top: 0.4rem;
+}
+
+.info-page section > p:last-child {
+  margin-bottom: 0;
+}
+
+/* Cartões de navegação */
+
+.info-page .card-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: var(--spacing-md);
+  margin: 0 0 var(--spacing-md);
+  padding: 0;
+  list-style: none;
+}
+
+.info-page .card-list > li {
+  min-width: 0;
+}
+
+/* Página 404: campo de pesquisa com mais espaço */
+
+.not-found .search-container {
+  max-width: 480px;
+}
+
+@media (max-width: 480px) {
+  .info-page .page-header h1 {
+    font-size: 2rem;
+  }
+}

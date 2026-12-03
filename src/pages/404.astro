@@ -1,0 +1,61 @@
+---
+import MainLayout from "../layouts/MainLayout.astro";
+import SearchBar from "../components/layout/SearchBar.astro";
+import NavigationCard from "../components/common/NavigationCard.astro";
+import { sectionList } from "../utils/navigation";
+import "../styles/pages/info-page.css";
+---
+
+<MainLayout
+  title="Página não encontrada"
+  description="O endereço procurado não existe na Noxys Wiki."
+>
+  <main class="info-page not-found">
+    <header class="page-header">
+      <p class="error-code">Erro 404</p>
+
+      <h1>Página não encontrada</h1>
+
+      <p>
+        Nenhum registro consta nos arquivos de Noxys com este endereço. Ele pode
+        ter sido movido, renomeado ou nunca ter existido.
+      </p>
+    </header>
+
+    <section>
+      <h2>Tente pesquisar</h2>
+
+      <SearchBar id="search-input-404" />
+    </section>
+
+    <section>
+      <h2>Ou explore a wiki</h2>
+
+      <ul class="card-list">
+        <li>
+          <NavigationCard
+            name="Página inicial"
+            description="Volte ao começo e veja os destaques da wiki."
+            href="/"
+          />
+        </li>
+        <li>
+          <NavigationCard
+            name="Todas as categorias"
+            description="Navegue pelos artigos organizados por categoria."
+            href="/categorias"
+          />
+        </li>
+        {sectionList.map((section) => (
+          <li>
+            <NavigationCard
+              name={section.name}
+              description={section.description}
+              href={section.href}
+            />
+          </li>
+        ))}
+      </ul>
+    </section>
+  </main>
+</MainLayout>

@@ -138,8 +138,10 @@ Categorias são editoriais e independentes do tipo. O nome gera uma página em `
 | `/categoria/[slug]` | `pages/categoria/[slug].astro` | Artigos de uma categoria |
 | `/wiki/[...slug]` | `pages/wiki/[...slug].astro` | Artigo |
 | `/busca` | `pages/busca.astro` | Resultados de pesquisa |
+| `/sobre` | `pages/sobre.astro` | Apresentação da wiki, organização e como explorar |
+| qualquer endereço inexistente | `pages/404.astro` | Página 404 com pesquisa e atalhos (gera `404.html`) |
 
-**Planejadas:** `/sobre`, página 404. **Adiada por decisão:** `/mundo/lore` (o conceito de Lore será definido em versão futura).
+**Adiada por decisão:** `/mundo/lore` (o conceito de Lore será definido em versão futura).
 
 ### Navegação centralizada
 
@@ -184,11 +186,11 @@ src/components/
 
 | Componente | Responsabilidade |
 |---|---|
-| `MainLayout` | HTML base (`lang="pt-BR"`), título `"{título} | Noxys Wiki"`, Header, Sidebar, Footer e scripts de navegação mobile e busca mobile. Não contém lógica específica de página |
+| `MainLayout` | HTML base (`lang="pt-BR"`), título `"{título} | Noxys Wiki"`, link "Pular para o conteúdo" (`#conteudo`), Header, Sidebar, Footer e scripts de navegação mobile e busca mobile. Não contém lógica específica de página |
 | `Header` | Marca, links principais, busca desktop, botão de menu e botão/painel de busca mobile |
 | `SearchBar` | Formulário `GET /busca?q=`; recebe `id` do campo (único na página) e `class` opcional do contêiner |
 | `Sidebar` | Navegação por seções e categorias; destaca a página atual com `aria-current` |
-| `Footer` | Rodapé (`.site-footer`) |
+| `Footer` | Rodapé (`.site-footer`) com links para Sobre e Categorias |
 | `ArticleHeader` | Tipo, título, descrição, aliases e categorias (links) |
 | `Breadcrumbs` | `Início / Seção (link) / Título` |
 | `InfoBox` | Caixa lateral com imagem, variantes e seções de campos |
@@ -242,7 +244,14 @@ src/styles/
 
 Linguagem visual: tema escuro, títulos em serifa (Cormorant), detalhes dourados e roxos em bordas e títulos ("estilo ornamental"), cartões com borda superior de destaque e leve elevação no hover. Vários componentes (cartões de categoria e navegação, infobox, visualizador de imagens, chips de categoria) respeitam `prefers-reduced-motion`; estender isso aos demais é uma melhoria pendente.
 
-A identidade visual ainda não é considerada final.
+### Acessibilidade
+
+- **Contraste (WCAG):** todos os textos atingem AA (mínimo 4,5:1) sobre todas as superfícies; o par mais baixo é o texto atenuado sobre o fundo de hover (4,72:1). As bordas (`--color-border`, 1,2 a 1,6:1) são decorativas; a borda ornamental fica entre 2,7:1 e 3,7:1, e o campo de pesquisa é o único controle que depende de borda para ser identificado.
+- **Link de salto:** "Pular para o conteúdo" aparece ao receber foco por teclado e leva ao `#conteudo` do `MainLayout`.
+- **Movimento reduzido:** regra global em `base.css` desativa animações, transições e rolagem suave quando o usuário prefere menos movimento.
+- **Foco visível:** links e botões usam contorno em `--color-primary`.
+
+A identidade visual é considerada boa pelo autor, com refinos estéticos pontuais previstos. Mudanças radicais de estilo ficam para uma branch separada, depois que o site estiver pronto.
 
 ## 11. Imagens, ícones e fontes
 
@@ -333,7 +342,6 @@ Em 01/12/2026:
 ### Pendências do projeto
 
 - Decidir o conceito de Lore e criar `/mundo/lore`.
-- Criar `/sobre` e a página 404.
 - Remover `artigo-de-teste.md` e `reino-de-teste.md` quando houver conteúdo real.
 - Finalizar a identidade visual; revisar responsividade e acessibilidade.
 - Criar artigos reais e inserir imagens.

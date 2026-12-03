@@ -24,6 +24,26 @@
   font-size: 0.8rem;
 }
 
+.footer-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem var(--spacing-lg);
+
+  margin: 0.75rem 0 1rem;
+}
+
+.footer-nav a {
+  color: var(--color-metal-gold);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+.footer-nav a:hover {
+  color: var(--color-primary-hover);
+  text-decoration: underline;
+}
+
 @media (max-width: 768px) {
   .footer-content {
     padding: 1.5rem 1rem;

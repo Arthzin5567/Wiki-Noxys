@@ -1,0 +1,89 @@
+---
+import MainLayout from "../layouts/MainLayout.astro";
+import NavigationCard from "../components/common/NavigationCard.astro";
+import { sectionList } from "../utils/navigation";
+import "../styles/pages/info-page.css";
+---
+
+<MainLayout
+  title="Sobre"
+  description="Conheça a Noxys Wiki, a enciclopédia do universo fictício Noxys."
+>
+  <main class="info-page">
+    <header class="page-header">
+      <h1>Sobre a Noxys Wiki</h1>
+
+      <p>Uma enciclopédia dedicada ao universo fictício Noxys.</p>
+    </header>
+
+    <section>
+      <h2>O que é</h2>
+
+      <p>
+        A Noxys Wiki reúne, em formato de enciclopédia, os personagens,
+        criaturas, entidades, locais, organizações, habilidades e conceitos do
+        universo de Noxys. Cada artigo descreve um elemento desse mundo, com
+        ficha lateral, índice, imagens e ligações para os demais artigos.
+      </p>
+    </section>
+
+    <section>
+      <h2>Como a wiki está organizada</h2>
+
+      <p>
+        Os artigos são agrupados de duas formas independentes: por tipo, nas
+        seções abaixo, e por categorias editoriais, que podem reunir artigos de
+        tipos diferentes.
+      </p>
+
+      <ul class="card-list">
+        {sectionList.map((section) => (
+          <li>
+            <NavigationCard
+              name={section.name}
+              description={section.description}
+              href={section.href}
+            />
+          </li>
+        ))}
+      </ul>
+
+      <p>
+        Veja também a lista de <a href="/categorias">todas as categorias</a>.
+      </p>
+    </section>
+
+    <section>
+      <h2>Como explorar</h2>
+
+      <ul>
+        <li>
+          Use a barra de pesquisa no topo da página para encontrar artigos por
+          título, nome alternativo ou conteúdo.
+        </li>
+        <li>
+          Siga os links dentro dos textos para passar de um artigo a outro.
+        </li>
+        <li>
+          Clique nas categorias exibidas no cabeçalho de um artigo para ver
+          tudo o que pertence ao mesmo grupo.
+        </li>
+        <li>
+          Ao final de cada artigo, a seção de artigos relacionados sugere
+          leituras em categorias em comum.
+        </li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Sobre o projeto</h2>
+
+      <p>
+        A Noxys Wiki é um projeto pessoal em desenvolvimento: novos artigos e
+        ajustes são acrescentados ao longo do tempo. O site é estático, sem
+        contas ou comentários, e todo o conteúdo é escrito em arquivos
+        Markdown.
+      </p>
+    </section>
+  </main>
+</MainLayout>
