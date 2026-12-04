@@ -10,7 +10,8 @@
     "build": "astro build && pagefind --site dist",
     "preview": "astro preview",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "novo": "node scripts/new-article.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "^7.3.10",

@@ -25,6 +25,7 @@ npm run check     # diagnósticos Astro/TypeScript
 npm test          # testes automatizados (Vitest), execução única
 npm run test:watch  # testes em modo contínuo, reexecuta ao salvar
 npm run build     # gera dist/ e o índice de busca (Pagefind)
+npm run novo -- <tipo> "<Título>"   # cria um artigo a partir de um modelo
 npm run preview   # serve o resultado do build
 ```
 
@@ -48,6 +49,8 @@ src/
 ├── styles/             # CSS global e por componente/página
 ├── utils/              # lógica reutilizável (ver abaixo)
 └── content.config.ts   # schema da coleção
+scripts/                # utilitários de linha de comando (criação de artigos)
+templates/articles/     # modelos de artigo, um por tipo
 public/                 # fontes, ícones e imagens servidos diretamente
 ```
 
@@ -65,6 +68,16 @@ public/                 # fontes, ícones e imagens servidos diretamente
 | `validate-wiki-links.mjs` | Avisa no build sobre links internos quebrados e slugs duplicados |
 
 ## Escrevendo artigos
+
+### Criar um artigo novo
+
+```bash
+npm run novo -- character "Mintaka Petra"
+```
+
+Tipos aceitos: `character`, `creature`, `entity`, `realm`, `province`, `organization`, `concept`, `ability`. O comando cria `src/content/articles/<pasta>/<slug>.md` a partir de `templates/articles/<tipo>.md`, já como rascunho (`draft: true`, o artigo não aparece no site), e recusa títulos cujo endereço já exista. Os modelos são arquivos comuns e podem ser editados. Ao terminar de escrever, troque `draft` para `false` e apague as seções e campos que não usou.
+
+### Estrutura de um artigo
 
 Cada artigo é um arquivo `.md` em `src/content/articles/`. A subpasta organiza os arquivos, mas **o tipo vem do frontmatter** e a URL usa apenas o nome do arquivo: `characters/mintaka-petra.md` vira `/wiki/mintaka-petra`. Por isso, nomes de arquivo devem ser únicos em toda a coleção.
 

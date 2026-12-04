@@ -62,6 +62,7 @@ Projeto em `/home/arthzin/Documentos/Coisas Pessoais/Noxys/Wiki-Site`. Fluxo hab
 | `npm run test:watch` | Testes em modo contínuo |
 | `npm run build` | Gera `dist/` e o índice Pagefind |
 | `npm run preview` | Serve o resultado do build |
+| `npm run novo -- <tipo> "<Título>"` | Cria um artigo novo, como rascunho, a partir de um modelo |
 
 **Rotina antes de cada commit:** `npm run check && npm test && npm run build`.
 
@@ -89,6 +90,10 @@ Projeto em `/home/arthzin/Documentos/Coisas Pessoais/Noxys/Wiki-Site`. Fluxo hab
 ## 4. Arquitetura de conteúdo
 
 Os artigos ficam em `src/content/articles/`, em subpastas por tipo (`characters/`, `locations/` etc.). A subpasta serve para organização; **o tipo vem do frontmatter**, e a URL usa só o nome do arquivo (`characters/mintaka-petra.md` → `/wiki/mintaka-petra`). Nomes de arquivo devem ser únicos em toda a coleção, e o build avisa sobre duplicatas.
+
+### Criação de artigos
+
+`scripts/new-article.mjs` cria o arquivo de um artigo a partir de `templates/articles/<tipo>.md` (modelos para `character`, `creature`, `entity`, `realm`, `province`, `organization`, `concept` e `ability`). O artigo nasce com `draft: true`, na pasta do tipo, com o nome do arquivo igual ao slug do título. O script recusa slug repetido em qualquer pasta, tipo desconhecido e título que não gere slug (escrita não latina). Todos os modelos foram validados contra o schema da coleção. Os modelos trazem sugestões genéricas de seções e campos de infobox; são ponto de partida e podem ser alterados.
 
 ### Tipos de artigo
 
