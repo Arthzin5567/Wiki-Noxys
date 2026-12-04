@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { buildCategories, categoryHref } from "./categories";
+import {
+  buildCategories,
+  categoryHref,
+  validateCategories,
+} from "./categories";
 
 function article(id: string, title: string, categories: string[]) {
   return { id, data: { title, categories } };
@@ -103,5 +107,108 @@ describe("buildCategories", () => {
 
   it("ignora artigos sem categorias", () => {
     expect(buildCategories([article("1", "Alfa", [])])).toEqual([]);
+  });
+});
+
+describe("buildCategories com cadastro", () => {
+  const cadastro = [
+    { name: "Magia Arcana", description: "Tudo sobre magia." },
+    { name: "Nobreza", description: "Casas e títulos." },
+  ];
+
+  it("usa o nome oficial e a descrição do cadastro", () => {
+    const categorias = buildCategories(
+      [article("1", "Alfa", ["magia arcana"])],
+      cadastro,
+    );
+
+    expect(categorias.map((c) => c.name)).toEqual(["Magia Arcana"]);
+    expect(categorias.map((c) => c.description)).toEqual(["Tudo sobre magia."]);
+  });
+
+  it("mantém a primeira grafia e fica sem descrição quando não há cadastro", () => {
+    const [categoria] = buildCategories(
+      [article("1", "Alfa", ["Fogo"])],
+      cadastro,
+    );
+
+    expect(categoria?.name).toBe("Fogo");
+    expect(categoria).not.toHaveProperty("description");
+  });
+
+  it("não cria categorias só por estarem no cadastro", () => {
+    expect(buildCategories([], cadastro)).toEqual([]);
+  });
+
+  it("usa a primeira entrada quando o cadastro repete o nome", () => {
+    const [categoria] = buildCategories(
+      [article("1", "Alfa", ["Magia"])],
+      [
+        { name: "Magia", description: "primeira" },
+        { name: "magia", description: "segunda" },
+      ],
+    );
+
+    expect(categoria?.description).toBe("primeira");
+  });
+});
+
+describe("validateCategories", () => {
+  const cadastro = [{ name: "Magia", description: "Descrição." }];
+
+  it("não avisa nada quando tudo está cadastrado e em uso", () => {
+    expect(
+      validateCategories([article("1", "Alfa", ["magia"])], cadastro),
+    ).toEqual([]);
+  });
+
+  it("avisa sobre categoria usada e não cadastrada, com o artigo de origem", () => {
+    const avisos = validateCategories(
+      [article("characters/a.md", "Alfa", ["Magia", "Nobresa"])],
+      cadastro,
+    );
+
+    expect(avisos).toHaveLength(1);
+    expect(avisos[0]).toContain("Nobresa");
+    expect(avisos[0]).toContain("characters/a.md");
+  });
+
+  it("limita a lista de artigos citados no aviso", () => {
+    const artigos = ["a", "b", "c", "d", "e"].map((id) =>
+      article(`${id}.md`, id, ["Nova"]),
+    );
+
+    const [aviso] = validateCategories(artigos, cadastro);
+
+    expect(aviso).toContain("a.md, b.md, c.md");
+    expect(aviso).toContain("e mais 2");
+    expect(aviso).not.toContain("d.md");
+  });
+
+  it("avisa sobre categoria cadastrada que nenhum artigo usa", () => {
+    const avisos = validateCategories([], cadastro);
+
+    expect(avisos).toEqual([
+      'Categoria cadastrada "Magia" não é usada por nenhum artigo',
+    ]);
+  });
+
+  it("avisa sobre nomes duplicados no cadastro", () => {
+    const avisos = validateCategories(
+      [article("1", "Alfa", ["Magia"])],
+      [
+        { name: "Magia", description: "a" },
+        { name: "magia", description: "b" },
+      ],
+    );
+
+    expect(avisos).toHaveLength(1);
+    expect(avisos[0]).toContain("duplicada");
+  });
+
+  it("trata grafias diferentes da mesma categoria como cadastradas", () => {
+    expect(
+      validateCategories([article("1", "Alfa", ["MAGIA"])], cadastro),
+    ).toEqual([]);
   });
 });

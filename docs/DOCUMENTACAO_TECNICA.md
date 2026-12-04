@@ -96,7 +96,7 @@ Definidos em um só lugar, `src/utils/article-types.ts`:
 
 `character`, `creature`, `entity`, `location`, `organization`, `concept`, `ability`.
 
-O schema, a navegação e os rótulos do cabeçalho derivam dessa lista. Para criar um tipo: incluí-lo em `articleTypes`, associá-lo a uma seção em `navigation.ts` (um teste falha se faltar) e dar-lhe um rótulo em `ArticleHeader.astro` (o TypeScript acusa se faltar).
+O schema, a navegação e os rótulos do cabeçalho derivam dessa lista. Para criar um tipo: incluí-lo em `articleTypes`, dar-lhe nome em `articleTypeLabels` (o TypeScript acusa se faltar) e associá-lo a uma seção em `navigation.ts` (um teste falha se faltar).
 
 ### Schema da coleção (`src/content.config.ts`)
 
@@ -122,6 +122,12 @@ O schema, a navegação e os rótulos do cabeçalho derivam dessa lista. Para cr
 
 Categorias são editoriais e independentes do tipo. O nome gera uma página em `/categoria/<slug>`. Grafias que produzem o mesmo slug ("Magia" e "magia") formam uma única categoria, que mantém a primeira grafia encontrada. Categorias de slug vazio são ignoradas. A lógica está em `src/utils/categories.ts`.
 
+### Cadastro editorial de categorias
+
+`src/data/categories.ts` guarda, para cada categoria, o **nome oficial** e a **descrição**. O cadastro só enriquece: uma categoria existe no site quando algum artigo a usa. O nome oficial vale para todo o site, mesmo que um artigo use outra grafia. `getCategories()` (em `articles.ts`) combina artigos e cadastro, e é o ponto de acesso usado por sidebar, home, `/categorias` e `/categoria/[slug]`.
+
+O build imprime **avisos de categorias** quando há categoria usada e não cadastrada (possível erro de digitação), cadastrada e sem artigos, ou nome duplicado no cadastro (`validateCategories`).
+
 ## 5. Rotas e navegação
 
 | Rota | Arquivo | Conteúdo |
@@ -134,8 +140,8 @@ Categorias são editoriais e independentes do tipo. O nome gera uma página em `
 | `/habilidades-e-conceitos` | `pages/habilidades-e-conceitos/index.astro` | Índice de `ability` e `concept` |
 | `/mundo` | `pages/mundo/index.astro` | Portal do mundo (hoje, link para Reinos) |
 | `/mundo/reinos` | `pages/mundo/reinos/index.astro` | Artigos `location` com `kind: "realm"` |
-| `/categorias` | `pages/categorias/index.astro` | Todas as categorias |
-| `/categoria/[slug]` | `pages/categoria/[slug].astro` | Artigos de uma categoria |
+| `/categorias` | `pages/categorias/index.astro` | Vitrine das categorias: descrição, contagem, divisão por tipo e exemplos |
+| `/categoria/[slug]` | `pages/categoria/[slug].astro` | Descrição da categoria e seus artigos |
 | `/wiki/[...slug]` | `pages/wiki/[...slug].astro` | Artigo |
 | `/busca` | `pages/busca.astro` | Resultados de pesquisa |
 | `/sobre` | `pages/sobre.astro` | Apresentação da wiki, organização e como explorar |
@@ -196,12 +202,12 @@ src/components/
 | `InfoBox` | Caixa lateral com imagem, variantes e seções de campos |
 | `TableOfContents` | Índice de `h2` e `h3`; só aparece com mais de um título |
 | `RelatedArticles` | Até 5 artigos com categorias em comum |
-| `ArticleCard`, `CategoryCard`, `NavigationCard` | Cartões reutilizáveis; `CategoryCard` e `NavigationCard` são usados na home e nas listagens |
+| `ArticleCard`, `CategoryCard`, `NavigationCard` | Cartões reutilizáveis. `CategoryCard` tem modo compacto (home e sidebar) e modo detalhado, com descrição, divisão por tipo e exemplos (`/categorias`) |
 | `ImageViewer` | Janela (`<dialog>`) de ampliação; reúne a imagem da infobox e as do artigo, com navegação anterior/próxima, teclado e legenda a partir do `title` da imagem |
 
 ### Utilitários (`src/utils/`)
 
-`article-types.ts`, `articles.ts` (único acesso aos artigos publicados), `categories.ts`, `format.ts` (pluralização), `navigation.ts`, `slugify.mjs`, `remark-wiki-links.mjs`, `validate-wiki-links.mjs`. Lógica nova que não dependa de Astro deve ficar aqui, para ser testável.
+`article-types.ts` (tipos, nomes e resumo por tipo), `articles.ts` (único acesso aos artigos publicados e às categorias), `categories.ts`, `format.ts` (contagens, listas de títulos, capitalização), `navigation.ts`, `slugify.mjs`, `remark-wiki-links.mjs`, `validate-wiki-links.mjs`. Lógica nova que não dependa de Astro deve ficar aqui, para ser testável.
 
 ### Scripts de navegador (`src/scripts/`)
 
@@ -288,7 +294,7 @@ Projeto privado, `type: "module"`. Dependências: `astro`, `@astrojs/markdown-re
 
 ## 13. Testes automatizados
 
-Testes ao lado do código que verificam: `src/utils/*.test.ts`. Cobrem `slugify`/`getArticleSlug`, `format`, `categories`, `navigation` (incluindo seção única por tipo e `isCurrentPath`), `validate-wiki-links` (incluindo código) e `remark-wiki-links` (com árvores mdast).
+Testes ao lado do código que verificam: `src/utils/*.test.ts`. Cobrem `slugify`/`getArticleSlug`, `format`, `article-types`, `categories` (incluindo cadastro e validação), `navigation` (incluindo seção única por tipo e `isCurrentPath`), `validate-wiki-links` (incluindo código) e `remark-wiki-links` (com árvores mdast).
 
 Convenções: um arquivo por módulo; nomes descrevem o comportamento esperado, em português; comportamento ainda não implementado fica como `it.todo`; lógica nova sem dependência do Astro vai para `src/utils/`.
 
@@ -342,6 +348,7 @@ Em 01/12/2026:
 ### Pendências do projeto
 
 - Decidir o conceito de Lore e criar `/mundo/lore`.
+- Cadastrar as categorias reais em `src/data/categories.ts` à medida que o conteúdo for criado.
 - Remover `artigo-de-teste.md` e `reino-de-teste.md` quando houver conteúdo real.
 - Finalizar a identidade visual; revisar responsividade e acessibilidade.
 - Criar artigos reais e inserir imagens.

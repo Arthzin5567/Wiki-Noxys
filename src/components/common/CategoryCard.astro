@@ -6,12 +6,35 @@ import { formatCount } from "../../utils/format";
 interface Props {
   name: string;
   count: number;
+  /** Descrição editorial da categoria (opcional). */
+  description?: string;
+  /** Resumo por tipo de artigo, ex.: "2 personagens · 1 local". */
+  breakdown?: string;
+  /** Títulos de exemplo já formatados, ex.: "A, B e mais 2". */
+  samples?: string;
 }
 
-const { name, count } = Astro.props;
+const { name, count, description, breakdown, samples } = Astro.props;
+
+const hasDetails = Boolean(breakdown || samples);
 ---
 
 <a class="category-card" href={categoryHref(name)}>
   <span class="category-card-name">{name}</span>
-  <span class="category-card-count">{formatCount(count, "artigo", "artigos")}</span>
+
+  {description && (
+    <span class="category-card-description">{description}</span>
+  )}
+
+  <span class:list={["category-card-footer", { "has-details": hasDetails }]}>
+    <span class="category-card-count">
+      {formatCount(count, "artigo", "artigos")}
+    </span>
+
+    {breakdown && <span class="category-card-breakdown">{breakdown}</span>}
+
+    {samples && (
+      <span class="category-card-samples">Inclui: {samples}</span>
+    )}
+  </span>
 </a>

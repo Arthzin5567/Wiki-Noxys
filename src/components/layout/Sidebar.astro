@@ -1,6 +1,6 @@
 ---
-import { getPublishedArticles } from "../../utils/articles";
-import { buildCategories, categoryHref } from "../../utils/categories";
+import { getCategories } from "../../utils/articles";
+import { categoryHref } from "../../utils/categories";
 import {
   isCurrentPath,
   normalizePath,
@@ -8,7 +8,7 @@ import {
 } from "../../utils/navigation";
 import "../../styles/layout/sidebar.css";
 
-const categories = buildCategories(await getPublishedArticles());
+const categories = await getCategories();
 
 const currentPath = normalizePath(Astro.url.pathname);
 

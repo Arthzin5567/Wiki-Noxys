@@ -41,6 +41,7 @@ src/
 │   ├── common/    # cartões, índice de artigos, visualizador de imagens
 │   └── layout/    # header, sidebar, rodapé, barra de busca
 ├── content/articles/   # artigos em Markdown, em subpastas por tipo
+├── data/               # cadastro editorial das categorias (categories.ts)
 ├── layouts/            # MainLayout
 ├── pages/              # rotas
 ├── scripts/            # JavaScript de navegador (menu mobile, busca, imagens)
@@ -54,11 +55,11 @@ public/                 # fontes, ícones e imagens servidos diretamente
 
 | Arquivo | Responsabilidade |
 |---|---|
-| `article-types.ts` | Lista dos tipos de artigo; o schema, a navegação e os rótulos derivam dela |
+| `article-types.ts` | Lista dos tipos de artigo e seus nomes (singular/plural); schema, navegação e rótulos derivam dela |
 | `articles.ts` | Único ponto de acesso aos artigos publicados (exclui `draft: true`) |
-| `categories.ts` | Agrupa artigos por categoria e monta as URLs de categoria |
+| `categories.ts` | Agrupa artigos por categoria, combina com o cadastro editorial, valida e monta as URLs |
 | `navigation.ts` | Seções da wiki (sidebar, home, breadcrumbs, páginas de índice) e detecção da página atual |
-| `format.ts` | Formatação de contagens (singular/plural) |
+| `format.ts` | Formatação de contagens, listas de títulos e capitalização |
 | `slugify.mjs` | Geração de slugs |
 | `remark-wiki-links.mjs` | Plugin Remark que transforma `[[links]]` em links HTML |
 | `validate-wiki-links.mjs` | Avisa no build sobre links internos quebrados e slugs duplicados |
@@ -101,17 +102,31 @@ Texto do artigo.
 - **Locais:** reinos usam `location: { kind: "realm" }` e aparecem em `/mundo/reinos`. Províncias usam `kind: "province"` com `parentRealm`.
 - **Links internos:** `[[Mintaka Petra]]` ou `[[mintaka-petra|texto do link]]`. Links para artigos inexistentes geram aviso no build.
 - **Imagens:** coloque os arquivos em `public/images/` e referencie com caminho iniciado por `/`. Em imagens do corpo, o texto entre aspas após o caminho vira legenda: `![Alt](/images/x.png "Legenda")`.
-- **Categorias:** são texto livre. Cada nome gera uma página em `/categoria/<slug>`; grafias diferentes do mesmo nome ("Magia" e "magia") são tratadas como a mesma categoria.
+- **Categorias:** são texto livre. Cada nome gera uma página em `/categoria/<slug>`; grafias diferentes do mesmo nome ("Magia" e "magia") são tratadas como a mesma categoria. Para dar nome oficial e descrição a uma categoria, cadastre-a em `src/data/categories.ts` (ver abaixo).
+
+## Categorias
+
+A página `/categorias` funciona como uma vitrine: cada categoria aparece com descrição, quantidade de artigos, divisão por tipo e exemplos. As descrições vêm do cadastro editorial em `src/data/categories.ts`:
+
+```ts
+export const categoryInfo: CategoryInfo[] = [
+  { name: "Nobreza", description: "Casas, títulos e linhagens de Noxys." },
+];
+```
+
+- Uma categoria só aparece no site quando algum artigo a usa; o cadastro apenas a enriquece.
+- O `name` do cadastro é o nome oficial: vale para o site inteiro, mesmo que um artigo use outra grafia.
+- O build avisa sobre categoria usada e não cadastrada (útil para pegar erros de digitação), categoria cadastrada que nenhum artigo usa e nomes duplicados no cadastro.
 
 ## Adicionando um novo tipo de artigo
 
 1. Inclua o tipo em `articleTypes` (`src/utils/article-types.ts`). O schema passa a aceitá-lo.
-2. Associe-o a uma seção em `src/utils/navigation.ts`. Sem isso, o teste de navegação falha.
-3. Acrescente o rótulo em `typeLabels` (`src/components/article/ArticleHeader.astro`). O TypeScript acusa erro enquanto faltar.
+2. Dê-lhe um nome em `articleTypeLabels` (mesmo arquivo). O TypeScript acusa erro enquanto faltar.
+3. Associe-o a uma seção em `src/utils/navigation.ts`. Sem isso, o teste de navegação falha.
 
 ## Testes
 
-Os testes ficam ao lado do código que verificam (`src/utils/*.test.ts`) e cobrem as funções puras: `slugify`, `categories`, `navigation`, `format`, `validate-wiki-links` e `remark-wiki-links`.
+Os testes ficam ao lado do código que verificam (`src/utils/*.test.ts`) e cobrem as funções puras: `slugify`, `categories`, `article-types`, `navigation`, `format`, `validate-wiki-links` e `remark-wiki-links`.
 
 ```bash
 npm test             # roda tudo uma vez
@@ -132,7 +147,3 @@ Convenções:
 - Coleção única `articles`; categorias editoriais são independentes do tipo.
 - Navegação e listagens derivam da coleção, sem listas mantidas à mão.
 - JavaScript no navegador apenas onde é necessário (menu mobile, busca, visualizador de imagens).
-
-## Documentação
-
-Visão técnica completa em [docs/DOCUMENTACAO_TECNICA.md](docs/DOCUMENTACAO_TECNICA.md).

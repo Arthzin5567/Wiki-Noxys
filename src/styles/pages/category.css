@@ -34,6 +34,16 @@
   font-size: 0.95rem;
 }
 
+/* Descrição editorial da categoria, logo abaixo do título */
+
+.category-page .page-header .category-description {
+  max-width: 70ch;
+  margin-bottom: 0.75rem;
+  color: var(--color-text-secondary);
+  font-size: 1.05rem;
+  line-height: 1.7;
+}
+
 .category-page .article-list {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));

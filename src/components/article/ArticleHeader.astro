@@ -1,7 +1,8 @@
 ---
 import "../../styles/article/article-header.css";
-import type { ArticleType } from "../../utils/article-types";
+import { articleTypeLabels, type ArticleType } from "../../utils/article-types";
 import { categoryHref } from "../../utils/categories";
+import { capitalize } from "../../utils/format";
 
 interface Props {
   title: string;
@@ -13,18 +14,7 @@ interface Props {
 
 const { title, description, type, categories, aliases = [] } = Astro.props;
 
-// Record<ArticleType, ...> faz o TypeScript exigir um rótulo para cada tipo.
-const typeLabels: Record<ArticleType, string> = {
-  character: "Personagem",
-  creature: "Criatura",
-  entity: "Entidade",
-  location: "Local",
-  organization: "Organização",
-  concept: "Conceito",
-  ability: "Habilidade",
-};
-
-const typeLabel = typeLabels[type];
+const typeLabel = capitalize(articleTypeLabels[type].singular);
 ---
 
 <header class="article-header">

@@ -2,10 +2,11 @@
 import "../../styles/pages/categories.css";
 import MainLayout from "../../layouts/MainLayout.astro";
 import CategoryCard from "../../components/common/CategoryCard.astro";
-import { getPublishedArticles } from "../../utils/articles";
-import { buildCategories } from "../../utils/categories";
+import { getCategories } from "../../utils/articles";
+import { formatTypeBreakdown } from "../../utils/article-types";
+import { formatCount, summarizeTitles } from "../../utils/format";
 
-const categories = buildCategories(await getPublishedArticles());
+const categories = await getCategories();
 ---
 
 <MainLayout
@@ -15,7 +16,12 @@ const categories = buildCategories(await getPublishedArticles());
   <main class="categories-page">
     <header class="page-header">
       <h1>Categorias</h1>
+
       <p>Explore o universo Noxys através das categorias da enciclopédia.</p>
+
+      <p class="categories-count">
+        {formatCount(categories.length, "categoria", "categorias")}
+      </p>
     </header>
 
     {categories.length > 0 ? (
@@ -25,6 +31,11 @@ const categories = buildCategories(await getPublishedArticles());
             <CategoryCard
               name={category.name}
               count={category.articles.length}
+              description={category.description}
+              breakdown={formatTypeBreakdown(category.articles)}
+              samples={summarizeTitles(
+                category.articles.map((article) => article.data.title),
+              )}
             />
           </li>
         ))}

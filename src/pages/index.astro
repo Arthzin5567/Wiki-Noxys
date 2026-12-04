@@ -3,8 +3,7 @@ import MainLayout from "../layouts/MainLayout.astro";
 import ArticleCard from "../components/common/ArticleCard.astro";
 import CategoryCard from "../components/common/CategoryCard.astro";
 import NavigationCard from "../components/common/NavigationCard.astro";
-import { getPublishedArticles } from "../utils/articles";
-import { buildCategories } from "../utils/categories";
+import { getCategories, getPublishedArticles } from "../utils/articles";
 import { formatCount } from "../utils/format";
 import { countInSection, sectionList } from "../utils/navigation";
 import "../styles/pages/home.css";
@@ -26,7 +25,7 @@ const recentArticles = articles
   })
   .slice(0, 5);
 
-const categories = buildCategories(articles);
+const categories = await getCategories();
 ---
 
 <MainLayout

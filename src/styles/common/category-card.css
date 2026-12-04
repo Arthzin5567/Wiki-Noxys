@@ -45,9 +45,42 @@
   color: var(--color-primary-hover);
 }
 
+/* Descrição editorial: ocupa o espaço livre e empurra o rodapé para baixo */
+
+.category-card-description {
+  flex: 1;
+  color: var(--color-text-secondary);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+/* Rodapé do cartão: contagem e, quando houver, detalhes */
+
+.category-card-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.category-card-footer.has-details {
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--color-border);
+}
+
 .category-card-count {
   color: var(--color-text-muted);
   font-size: 0.85rem;
+}
+
+.category-card-breakdown {
+  color: var(--color-metal-gold);
+  font-size: 0.8rem;
+}
+
+.category-card-samples {
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+  line-height: 1.5;
 }
 
 @media (prefers-reduced-motion: reduce) {

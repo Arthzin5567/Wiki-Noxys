@@ -2,37 +2,58 @@
 import "../../styles/pages/category.css";
 import MainLayout from "../../layouts/MainLayout.astro";
 import ArticleCard from "../../components/common/ArticleCard.astro";
+import { categoryInfo } from "../../data/categories";
 import { getPublishedArticles } from "../../utils/articles";
-import { buildCategories } from "../../utils/categories";
+import { formatTypeBreakdown } from "../../utils/article-types";
+import { buildCategories, validateCategories } from "../../utils/categories";
 import { formatCount } from "../../utils/format";
 
 export async function getStaticPaths() {
-  const categories = buildCategories(await getPublishedArticles());
+  const articles = await getPublishedArticles();
 
-  return categories.map((category) => ({
+  const issues = validateCategories(articles, categoryInfo);
+
+  if (issues.length > 0) {
+    console.warn("\n===== AVISOS DE CATEGORIAS =====");
+
+    for (const issue of issues) {
+      console.warn(`⚠ ${issue}`);
+    }
+
+    console.warn("================================\n");
+  }
+
+  return buildCategories(articles, categoryInfo).map((category) => ({
     params: { slug: category.slug },
     props: { category },
   }));
 }
 
 const { category } = Astro.props;
+
+const breakdown = formatTypeBreakdown(category.articles);
 ---
 
 <MainLayout
   title={category.name}
-  description={`Artigos da categoria ${category.name} na Noxys Wiki.`}
+  description={category.description ?? `Artigos da categoria ${category.name} na Noxys Wiki.`}
 >
   <main class="category-page">
     <a href="/categorias">← Todas as categorias</a>
 
     <header class="page-header">
       <h1>{category.name}</h1>
+
+      {category.description && (
+        <p class="category-description">{category.description}</p>
+      )}
+
       <p>
         {formatCount(
           category.articles.length,
           "artigo encontrado",
           "artigos encontrados",
-        )} nesta categoria.
+        )} nesta categoria{breakdown && ` (${breakdown})`}.
       </p>
     </header>
 
