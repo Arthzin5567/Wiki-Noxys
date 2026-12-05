@@ -2,11 +2,18 @@
 import "../../styles/pages/category.css";
 import MainLayout from "../../layouts/MainLayout.astro";
 import ArticleCard from "../../components/common/ArticleCard.astro";
+import Breadcrumbs from "../../components/article/Breadcrumbs.astro";
+import CategoryCard from "../../components/common/CategoryCard.astro";
 import { categoryInfo } from "../../data/categories";
 import { getPublishedArticles } from "../../utils/articles";
 import { formatTypeBreakdown } from "../../utils/article-types";
-import { buildCategories, validateCategories } from "../../utils/categories";
-import { formatCount } from "../../utils/format";
+import {
+  buildCategories,
+  categoryBreadcrumbs,
+  childCategories,
+  validateCategories,
+} from "../../utils/categories";
+import { formatCount, summarizeTitles } from "../../utils/format";
 
 export async function getStaticPaths() {
   const articles = await getPublishedArticles();
@@ -23,15 +30,28 @@ export async function getStaticPaths() {
     console.warn("================================\n");
   }
 
-  return buildCategories(articles, categoryInfo).map((category) => ({
+  const categories = buildCategories(articles, categoryInfo);
+
+  return categories.map((category) => ({
     params: { slug: category.slug },
-    props: { category },
+    props: {
+      category,
+      breadcrumbs: categoryBreadcrumbs(categories, category),
+      // Cada subcategoria acompanhada dos nomes das suas próprias subcategorias.
+      subcategories: childCategories(categories, category).map((child) => ({
+        category: child,
+        subcategoryNames: childCategories(categories, child).map(
+          (grandchild) => grandchild.name,
+        ),
+      })),
+    },
   }));
 }
 
-const { category } = Astro.props;
+const { category, breadcrumbs, subcategories } = Astro.props;
 
-const breakdown = formatTypeBreakdown(category.articles);
+const hasSubcategories = subcategories.length > 0;
+const breakdown = formatTypeBreakdown(category.allArticles);
 ---
 
 <MainLayout
@@ -39,7 +59,7 @@ const breakdown = formatTypeBreakdown(category.articles);
   description={category.description ?? `Artigos da categoria ${category.name} na Noxys Wiki.`}
 >
   <main class="category-page">
-    <a href="/categorias">← Todas as categorias</a>
+    <Breadcrumbs items={breadcrumbs} />
 
     <header class="page-header">
       <h1>{category.name}</h1>
@@ -50,22 +70,58 @@ const breakdown = formatTypeBreakdown(category.articles);
 
       <p>
         {formatCount(
-          category.articles.length,
+          category.allArticles.length,
           "artigo encontrado",
           "artigos encontrados",
-        )} nesta categoria{breakdown && ` (${breakdown})`}.
+        )}
+        {hasSubcategories ? " nesta categoria e nas subcategorias" : " nesta categoria"}{breakdown && ` (${breakdown})`}.
       </p>
     </header>
 
-    <div class="article-list">
-      {category.articles.map((article) => (
-        <ArticleCard
-          id={article.id}
-          title={article.data.title}
-          description={article.data.description}
-          updatedAt={article.data.updatedAt}
-        />
-      ))}
-    </div>
+    {hasSubcategories && (
+      <section class="category-section" aria-labelledby="subcategorias">
+        <h2 id="subcategorias">Subcategorias</h2>
+
+        <ul class="category-list">
+          {subcategories.map(({ category: child, subcategoryNames }) => (
+            <li>
+              <CategoryCard
+                name={child.name}
+                count={child.allArticles.length}
+                description={child.description}
+                breakdown={formatTypeBreakdown(child.allArticles)}
+                samples={summarizeTitles(
+                  child.allArticles.map((article) => article.data.title),
+                )}
+                subcategories={
+                  subcategoryNames.length > 0
+                    ? summarizeTitles(subcategoryNames, 4)
+                    : undefined
+                }
+              />
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    {category.articles.length > 0 && (
+      <section class="category-section" aria-labelledby="artigos">
+        <h2 id="artigos">
+          {hasSubcategories ? "Artigos nesta categoria" : "Artigos"}
+        </h2>
+
+        <div class="article-list">
+          {category.articles.map((article) => (
+            <ArticleCard
+              id={article.id}
+              title={article.data.title}
+              description={article.data.description}
+              updatedAt={article.data.updatedAt}
+            />
+          ))}
+        </div>
+      </section>
+    )}
   </main>
 </MainLayout>

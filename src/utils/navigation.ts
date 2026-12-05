@@ -115,3 +115,23 @@ export function isCurrentPath(currentPath: string, href: string): boolean {
 
   return currentPath === href || currentPath.startsWith(`${href}/`);
 }
+
+/** Um passo do caminho de navegação; o último (página atual) não tem `href`. */
+export interface BreadcrumbItem {
+  label: string;
+  href?: string;
+}
+
+/** Caminho de navegação de um artigo: Início / Seção / Título. */
+export function articleBreadcrumbs(
+  title: string,
+  type: ArticleType,
+): BreadcrumbItem[] {
+  const section = sectionForType(type);
+
+  return [
+    { label: "Início", href: "/" },
+    { label: section.name, href: section.href },
+    { label: title },
+  ];
+}

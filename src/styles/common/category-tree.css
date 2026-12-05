@@ -1,0 +1,42 @@
+/* Índice hierárquico de categorias */
+
+.category-tree {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Níveis internos: recuo com uma linha-guia ornamental */
+
+.category-tree .category-tree {
+  margin: 0.25rem 0 0.25rem 0.5rem;
+  padding-left: 1rem;
+  border-left: 1px solid var(--color-border-ornamental);
+}
+
+.category-tree li {
+  padding: 0.25rem 0;
+}
+
+.category-tree a {
+  color: var(--color-primary);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+.category-tree a:hover {
+  color: var(--color-primary-hover);
+  text-decoration: underline;
+}
+
+.category-tree-count {
+  margin-left: 0.4rem;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .category-tree a {
+    transition: none;
+  }
+}

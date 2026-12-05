@@ -6,6 +6,7 @@ location:
   kind: "realm"
 categories:
   - "Artigos de teste"
+  - "Reinos"
 featured: false
 draft: false
 infobox:
@@ -18,4 +19,4 @@ infobox:
 
 ## Introdução
 
-Reino temporário, usado apenas para testar a página de reinos. Pode ser apagado quando o primeiro reino real for criado.
+Reino temporário, usado apenas para testar a página de reinos e a hierarquia de categorias. Pode ser apagado quando o primeiro reino real for criado.

@@ -119,17 +119,22 @@ Texto do artigo.
 
 ## Categorias
 
-A página `/categorias` funciona como uma vitrine: cada categoria aparece com descrição, quantidade de artigos, divisão por tipo e exemplos. As descrições vêm do cadastro editorial em `src/data/categories.ts`:
+As categorias organizam os artigos e podem formar uma **hierarquia**: uma categoria pode ter subcategorias (por exemplo, Reinos → Províncias e Lugares). Tudo é definido em `src/data/categories.ts`:
 
 ```ts
 export const categoryInfo: CategoryInfo[] = [
-  { name: "Nobreza", description: "Casas, títulos e linhagens de Noxys." },
+  { name: "Reinos", description: "Os reinos de Noxys." },
+  { name: "Províncias", parent: "Reinos" },
+  { name: "Lugares", parent: "Reinos" },
 ];
 ```
 
-- Uma categoria só aparece no site quando algum artigo a usa; o cadastro apenas a enriquece.
-- O `name` do cadastro é o nome oficial: vale para o site inteiro, mesmo que um artigo use outra grafia.
-- O build avisa sobre categoria usada e não cadastrada (útil para pegar erros de digitação), categoria cadastrada que nenhum artigo usa e nomes duplicados no cadastro.
+- `parent` é o nome de outra categoria cadastrada; cada categoria tem no máximo um pai. A descrição é opcional.
+- Um artigo pode estar em quantas categorias quiser, listando-as em `categories`. Um personagem, por exemplo, pode ter uma categoria de organização e outra de cidadania.
+- Uma categoria aparece no site quando ela ou alguma subcategoria tem artigos; por isso uma categoria-pai pode servir só para agrupar.
+- `/categorias` mostra as categorias de nível superior em cartões (descrição, contagem, divisão por tipo, subcategorias e exemplos) e um índice hierárquico completo. Cada página de categoria mostra o caminho de navegação, as subcategorias e os artigos diretos.
+- O nome oficial do cadastro vale para o site inteiro, mesmo que um artigo use outra grafia.
+- O build avisa sobre categoria usada e não cadastrada (útil para erros de digitação), pai inexistente, ciclos, nomes duplicados e categorias cadastradas que ainda não têm artigos.
 
 ## Adicionando um novo tipo de artigo
 

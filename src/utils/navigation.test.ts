@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { articleTypes } from "./article-types";
 import {
+  articleBreadcrumbs,
   countInSection,
   isCurrentPath,
   normalizePath,
@@ -120,5 +121,22 @@ describe("isCurrentPath", () => {
   it("marca apenas a categoria atual", () => {
     expect(isCurrentPath("/categoria/magia", "/categoria/magia")).toBe(true);
     expect(isCurrentPath("/categoria/magia", "/categoria/fogo")).toBe(false);
+  });
+});
+
+describe("articleBreadcrumbs", () => {
+  it("monta Início / Seção / Título, sem link no título", () => {
+    expect(articleBreadcrumbs("Mintaka Petra", "character")).toEqual([
+      { label: "Início", href: "/" },
+      { label: "Personagens", href: "/personagens" },
+      { label: "Mintaka Petra" },
+    ]);
+  });
+
+  it("usa a seção que agrupa o tipo", () => {
+    expect(articleBreadcrumbs("Magia", "concept")[1]).toEqual({
+      label: "Habilidades e conceitos",
+      href: "/habilidades-e-conceitos",
+    });
   });
 });

@@ -1,0 +1,37 @@
+---
+import "../../styles/common/category-tree.css";
+import type { Article } from "../../utils/articles";
+import {
+  categoryHref,
+  childCategories,
+  rootCategories,
+  type CategorySummary,
+} from "../../utils/categories";
+import CategoryTree from "./CategoryTree.astro";
+
+interface Props {
+  /** Todas as categorias, em lista plana. */
+  categories: CategorySummary<Article>[];
+  /** Categoria cujas subcategorias serão listadas; sem ela, lista as raízes. */
+  parent?: CategorySummary<Article>;
+}
+
+const { categories, parent } = Astro.props;
+
+const items = parent
+  ? childCategories(categories, parent)
+  : rootCategories(categories);
+---
+
+{items.length > 0 && (
+  <ul class="category-tree">
+    {items.map((category) => (
+      <li>
+        <a href={categoryHref(category.name)}>{category.name}</a>
+        <span class="category-tree-count">({category.allArticles.length})</span>
+
+        <CategoryTree categories={categories} parent={category} />
+      </li>
+    ))}
+  </ul>
+)}

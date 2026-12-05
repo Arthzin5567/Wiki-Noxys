@@ -3,10 +3,17 @@ import type { CategoryInfo } from "../utils/categories";
 /**
  * Cadastro editorial das categorias.
  *
- * Cada categoria usada nos artigos pode ter aqui um nome oficial (grafia
- * correta) e uma descrição, exibidos na página de categorias e no topo da
- * página de cada categoria. Uma categoria sem cadastro continua funcionando,
- * mas o build avisa, o que ajuda a perceber erros de digitação.
+ * Cada categoria usada nos artigos pode ter aqui:
+ *  - `name`: nome oficial, com a grafia que aparece no site;
+ *  - `description`: texto exibido na página de categorias (opcional);
+ *  - `parent`: nome da categoria-pai, para formar subcategorias (opcional).
+ *
+ * O `parent` precisa ser o nome de outra categoria cadastrada aqui. Uma
+ * categoria só aparece no site quando ela, ou alguma subcategoria, tem
+ * artigos; por isso uma categoria-pai pode servir apenas para agrupar.
+ *
+ * Categorias usadas nos artigos e ausentes daqui continuam funcionando, no
+ * nível superior, mas o build avisa, o que ajuda a perceber erros de digitação.
  */
 export const categoryInfo: CategoryInfo[] = [
   {
@@ -14,4 +21,13 @@ export const categoryInfo: CategoryInfo[] = [
     description:
       "Artigos temporários usados para validar a estrutura da wiki. Serão removidos quando houver conteúdo real.",
   },
+
+  // Estrutura geral
+  { name: "Mundo" },
+  { name: "Personagens" },
+
+  // Reinos e sua divisão territorial
+  { name: "Reinos" },
+  { name: "Províncias", parent: "Reinos" },
+  { name: "Lugares", parent: "Reinos" },
 ];

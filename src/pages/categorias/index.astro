@@ -2,11 +2,17 @@
 import "../../styles/pages/categories.css";
 import MainLayout from "../../layouts/MainLayout.astro";
 import CategoryCard from "../../components/common/CategoryCard.astro";
+import CategoryTree from "../../components/common/CategoryTree.astro";
 import { getCategories } from "../../utils/articles";
 import { formatTypeBreakdown } from "../../utils/article-types";
+import { childCategories, rootCategories } from "../../utils/categories";
 import { formatCount, summarizeTitles } from "../../utils/format";
 
 const categories = await getCategories();
+const roots = rootCategories(categories);
+
+// O índice completo só é útil quando existe ao menos uma subcategoria.
+const hasHierarchy = categories.some((category) => category.childSlugs.length > 0);
 ---
 
 <MainLayout
@@ -24,24 +30,41 @@ const categories = await getCategories();
       </p>
     </header>
 
-    {categories.length > 0 ? (
+    {roots.length > 0 ? (
       <ul class="category-list">
-        {categories.map((category) => (
-          <li>
-            <CategoryCard
-              name={category.name}
-              count={category.articles.length}
-              description={category.description}
-              breakdown={formatTypeBreakdown(category.articles)}
-              samples={summarizeTitles(
-                category.articles.map((article) => article.data.title),
-              )}
-            />
-          </li>
-        ))}
+        {roots.map((category) => {
+          const children = childCategories(categories, category);
+
+          return (
+            <li>
+              <CategoryCard
+                name={category.name}
+                count={category.allArticles.length}
+                description={category.description}
+                breakdown={formatTypeBreakdown(category.allArticles)}
+                samples={summarizeTitles(
+                  category.allArticles.map((article) => article.data.title),
+                )}
+                subcategories={
+                  children.length > 0
+                    ? summarizeTitles(children.map((child) => child.name), 4)
+                    : undefined
+                }
+              />
+            </li>
+          );
+        })}
       </ul>
     ) : (
       <p>Nenhuma categoria foi cadastrada ainda.</p>
+    )}
+
+    {hasHierarchy && (
+      <section class="category-index" aria-labelledby="indice-categorias">
+        <h2 id="indice-categorias">Índice de categorias</h2>
+
+        <CategoryTree categories={categories} />
+      </section>
     )}
   </main>
 </MainLayout>

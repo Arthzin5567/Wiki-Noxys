@@ -43,3 +43,19 @@
     font-size: 2rem;
   }
 }
+
+/* Índice hierárquico, abaixo dos cartões */
+
+.categories-page .category-index {
+  margin-top: var(--spacing-2xl);
+}
+
+.categories-page .category-index > h2 {
+  margin: 0 0 var(--spacing-lg);
+  padding-bottom: 0.75rem;
+  color: var(--color-metal-gold);
+  font-family: var(--font-heading);
+  font-size: 1.6rem;
+  font-weight: 600;
+  border-bottom: 1px solid var(--color-border-ornamental);
+}

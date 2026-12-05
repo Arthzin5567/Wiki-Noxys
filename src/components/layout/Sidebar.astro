@@ -1,6 +1,6 @@
 ---
 import { getCategories } from "../../utils/articles";
-import { categoryHref } from "../../utils/categories";
+import { categoryHref, rootCategories } from "../../utils/categories";
 import {
   isCurrentPath,
   normalizePath,
@@ -8,7 +8,8 @@ import {
 } from "../../utils/navigation";
 import "../../styles/layout/sidebar.css";
 
-const categories = await getCategories();
+// Subcategorias ficam acessíveis pelas páginas das categorias-pai.
+const categories = rootCategories(await getCategories());
 
 const currentPath = normalizePath(Astro.url.pathname);
 

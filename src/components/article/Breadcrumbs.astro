@@ -1,25 +1,25 @@
 ---
 import "../../styles/article/breadcrumbs.css";
-import { sectionForType, type ArticleType } from "../../utils/navigation";
+import type { BreadcrumbItem } from "../../utils/navigation";
 
 interface Props {
-  title: string;
-  type: ArticleType;
+  /** Passos do caminho; o último (sem `href`) é a página atual. */
+  items: BreadcrumbItem[];
 }
 
-const { title, type } = Astro.props;
-
-const section = sectionForType(type);
+const { items } = Astro.props;
 ---
 
 <nav class="breadcrumbs" aria-label="Navegação estrutural">
-  <a href="/">Início</a>
+  {items.map((item, index) => (
+    <>
+      {index > 0 && <span aria-hidden="true">/</span>}
 
-  <span aria-hidden="true">/</span>
-
-  <a href={section.href}>{section.name}</a>
-
-  <span aria-hidden="true">/</span>
-
-  <span class="current" aria-current="page">{title}</span>
+      {item.href ? (
+        <a href={item.href}>{item.label}</a>
+      ) : (
+        <span class="current" aria-current="page">{item.label}</span>
+      )}
+    </>
+  ))}
 </nav>

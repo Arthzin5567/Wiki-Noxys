@@ -125,13 +125,19 @@ O schema, a navegação e os rótulos do cabeçalho derivam dessa lista. Para cr
 
 ### Categorias
 
-Categorias são editoriais e independentes do tipo. O nome gera uma página em `/categoria/<slug>`. Grafias que produzem o mesmo slug ("Magia" e "magia") formam uma única categoria, que mantém a primeira grafia encontrada. Categorias de slug vazio são ignoradas. A lógica está em `src/utils/categories.ts`.
+Categorias organizam os artigos e formam uma **hierarquia** (árvore: cada categoria tem no máximo um pai). Um artigo pode estar em várias categorias, o que permite classificações cruzadas (por exemplo, um personagem em uma categoria de organização e em outra de cidadania). O nome gera uma página em `/categoria/<slug>`; grafias que produzem o mesmo slug ("Magia" e "magia") formam uma única categoria. Categorias de slug vazio são ignoradas. A lógica está em `src/utils/categories.ts`.
 
 ### Cadastro editorial de categorias
 
-`src/data/categories.ts` guarda, para cada categoria, o **nome oficial** e a **descrição**. O cadastro só enriquece: uma categoria existe no site quando algum artigo a usa. O nome oficial vale para todo o site, mesmo que um artigo use outra grafia. `getCategories()` (em `articles.ts`) combina artigos e cadastro, e é o ponto de acesso usado por sidebar, home, `/categorias` e `/categoria/[slug]`.
+`src/data/categories.ts` guarda, para cada categoria, o **nome oficial**, uma **descrição** (opcional) e o **pai** (opcional, pelo nome). Regras:
 
-O build imprime **avisos de categorias** quando há categoria usada e não cadastrada (possível erro de digitação), cadastrada e sem artigos, ou nome duplicado no cadastro (`validateCategories`).
+- Uma categoria aparece no site quando ela **ou alguma subcategoria** tem artigos; assim, categorias-pai podem servir só para agrupar. Categorias cadastradas sem artigos em toda a subárvore ficam ocultas.
+- O nome oficial vale para todo o site, mesmo que um artigo use outra grafia. Categorias usadas nos artigos e ausentes do cadastro funcionam no nível superior.
+- Pai inexistente, autorreferência e ciclos são ignorados na construção (um ciclo perde o pai da primeira categoria do cadastro) e relatados nos avisos.
+- Cada categoria expõe `articles` (diretos) e `allArticles` (da categoria e de todas as subcategorias, sem repetição). Contagens, divisão por tipo e exemplos usam `allArticles`.
+- `getCategories()` (em `articles.ts`) combina artigos e cadastro. Home e sidebar listam só as categorias de nível superior; `/categorias` e as páginas de categoria dão acesso às demais.
+
+O build imprime **avisos de categorias** (`validateCategories`): nome duplicado, pai inexistente, categoria pai de si mesma, ciclo, categoria usada e não cadastrada (possível erro de digitação) e, em uma única linha, as categorias cadastradas que ainda não têm artigos.
 
 ## 5. Rotas e navegação
 
@@ -145,8 +151,8 @@ O build imprime **avisos de categorias** quando há categoria usada e não cadas
 | `/habilidades-e-conceitos` | `pages/habilidades-e-conceitos/index.astro` | Índice de `ability` e `concept` |
 | `/mundo` | `pages/mundo/index.astro` | Portal do mundo (hoje, link para Reinos) |
 | `/mundo/reinos` | `pages/mundo/reinos/index.astro` | Artigos `location` com `kind: "realm"` |
-| `/categorias` | `pages/categorias/index.astro` | Vitrine das categorias: descrição, contagem, divisão por tipo e exemplos |
-| `/categoria/[slug]` | `pages/categoria/[slug].astro` | Descrição da categoria e seus artigos |
+| `/categorias` | `pages/categorias/index.astro` | Vitrine das categorias de nível superior (descrição, contagem, divisão por tipo, subcategorias, exemplos) e índice hierárquico completo |
+| `/categoria/[slug]` | `pages/categoria/[slug].astro` | Caminho de navegação, descrição, subcategorias e artigos da categoria |
 | `/wiki/[...slug]` | `pages/wiki/[...slug].astro` | Artigo |
 | `/busca` | `pages/busca.astro` | Resultados de pesquisa |
 | `/sobre` | `pages/sobre.astro` | Apresentação da wiki, organização e como explorar |
@@ -203,11 +209,12 @@ src/components/
 | `Sidebar` | Navegação por seções e categorias; destaca a página atual com `aria-current` |
 | `Footer` | Rodapé (`.site-footer`) com links para Sobre e Categorias |
 | `ArticleHeader` | Tipo, título, descrição, aliases e categorias (links) |
-| `Breadcrumbs` | `Início / Seção (link) / Título` |
+| `Breadcrumbs` | Caminho de navegação genérico: recebe uma lista de passos; artigos usam `articleBreadcrumbs` e categorias usam `categoryBreadcrumbs` |
 | `InfoBox` | Caixa lateral com imagem, variantes e seções de campos |
 | `TableOfContents` | Índice de `h2` e `h3`; só aparece com mais de um título |
 | `RelatedArticles` | Até 5 artigos com categorias em comum |
-| `ArticleCard`, `CategoryCard`, `NavigationCard` | Cartões reutilizáveis. `CategoryCard` tem modo compacto (home e sidebar) e modo detalhado, com descrição, divisão por tipo e exemplos (`/categorias`) |
+| `ArticleCard`, `CategoryCard`, `NavigationCard` | Cartões reutilizáveis. `CategoryCard` tem modo compacto (home) e modo detalhado, com descrição, subcategorias, divisão por tipo e exemplos (`/categorias` e páginas de categoria) |
+| `CategoryTree` | Índice hierárquico de categorias, em listas aninhadas (componente recursivo) |
 | `ImageViewer` | Janela (`<dialog>`) de ampliação; reúne a imagem da infobox e as do artigo, com navegação anterior/próxima, teclado e legenda a partir do `title` da imagem |
 
 ### Utilitários (`src/utils/`)
@@ -299,7 +306,7 @@ Projeto privado, `type: "module"`. Dependências: `astro`, `@astrojs/markdown-re
 
 ## 13. Testes automatizados
 
-Testes ao lado do código que verificam: `src/utils/*.test.ts`. Cobrem `slugify`/`getArticleSlug`, `format`, `article-types`, `categories` (incluindo cadastro e validação), `navigation` (incluindo seção única por tipo e `isCurrentPath`), `validate-wiki-links` (incluindo código) e `remark-wiki-links` (com árvores mdast).
+Testes ao lado do código que verificam: `src/utils/*.test.ts`. Cobrem `slugify`/`getArticleSlug`, `format`, `article-types`, `categories` (cadastro, hierarquia, caminhos e validação), `navigation` (incluindo seção única por tipo e `isCurrentPath`), `validate-wiki-links` (incluindo código) e `remark-wiki-links` (com árvores mdast).
 
 Convenções: um arquivo por módulo; nomes descrevem o comportamento esperado, em português; comportamento ainda não implementado fica como `it.todo`; lógica nova sem dependência do Astro vai para `src/utils/`.
 
@@ -349,6 +356,8 @@ Em 01/12/2026:
 - O validador de wikilinks não trata blocos de código indentados.
 - Wikilinks dentro de texto de links Markdown não são validados.
 - A busca só funciona depois do build.
+- `RelatedArticles` compara categorias pelo nome exato e não considera a hierarquia (por exemplo, irmãs ou categoria-pai).
+- Cada categoria tem um único pai; classificações cruzadas são feitas colocando o artigo em várias categorias.
 
 ### Pendências do projeto
 

@@ -5,6 +5,7 @@ import { formatCount } from "../../utils/format";
 
 interface Props {
   name: string;
+  /** Quantidade de artigos (na categoria e, se houver, nas subcategorias). */
   count: number;
   /** Descrição editorial da categoria (opcional). */
   description?: string;
@@ -12,11 +13,14 @@ interface Props {
   breakdown?: string;
   /** Títulos de exemplo já formatados, ex.: "A, B e mais 2". */
   samples?: string;
+  /** Nomes das subcategorias já formatados, ex.: "Províncias e Lugares". */
+  subcategories?: string;
 }
 
-const { name, count, description, breakdown, samples } = Astro.props;
+const { name, count, description, breakdown, samples, subcategories } =
+  Astro.props;
 
-const hasDetails = Boolean(breakdown || samples);
+const hasDetails = Boolean(breakdown || samples || subcategories);
 ---
 
 <a class="category-card" href={categoryHref(name)}>
@@ -28,8 +32,14 @@ const hasDetails = Boolean(breakdown || samples);
 
   <span class:list={["category-card-footer", { "has-details": hasDetails }]}>
     <span class="category-card-count">
-      {formatCount(count, "artigo", "artigos")}
+      {formatCount(count, "artigo", "artigos")}{subcategories && " (com subcategorias)"}
     </span>
+
+    {subcategories && (
+      <span class="category-card-subcategories">
+        Subcategorias: {subcategories}
+      </span>
+    )}
 
     {breakdown && <span class="category-card-breakdown">{breakdown}</span>}
 

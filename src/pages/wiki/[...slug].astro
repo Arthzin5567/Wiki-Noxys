@@ -9,6 +9,7 @@ import TableOfContents from "../../components/article/TableOfContents.astro";
 import Breadcrumbs from "../../components/article/Breadcrumbs.astro";
 import RelatedArticles from "../../components/article/RelatedArticles.astro";
 import { getPublishedArticles } from "../../utils/articles";
+import { articleBreadcrumbs } from "../../utils/navigation";
 import { getArticleSlug } from "../../utils/slugify.mjs";
 import { validateWikiLinks } from "../../utils/validate-wiki-links.mjs";
 
@@ -51,7 +52,7 @@ const { title, description, type, categories, aliases, infobox } = article.data;
 
 <MainLayout title={title} description={description}>
   <main data-pagefind-body>
-    <Breadcrumbs title={title} type={type} />
+    <Breadcrumbs items={articleBreadcrumbs(title, type)} />
 
     <ArticleHeader
       title={title}

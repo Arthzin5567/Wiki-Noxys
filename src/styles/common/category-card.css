@@ -72,6 +72,12 @@
   font-size: 0.85rem;
 }
 
+.category-card-subcategories {
+  color: var(--color-text-secondary);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
 .category-card-breakdown {
   color: var(--color-metal-gold);
   font-size: 0.8rem;

@@ -4,6 +4,7 @@ import ArticleCard from "../components/common/ArticleCard.astro";
 import CategoryCard from "../components/common/CategoryCard.astro";
 import NavigationCard from "../components/common/NavigationCard.astro";
 import { getCategories, getPublishedArticles } from "../utils/articles";
+import { rootCategories } from "../utils/categories";
 import { formatCount } from "../utils/format";
 import { countInSection, sectionList } from "../utils/navigation";
 import "../styles/pages/home.css";
@@ -25,7 +26,7 @@ const recentArticles = articles
   })
   .slice(0, 5);
 
-const categories = await getCategories();
+const categories = rootCategories(await getCategories());
 ---
 
 <MainLayout
@@ -116,7 +117,7 @@ const categories = await getCategories();
             <li>
               <CategoryCard
                 name={category.name}
-                count={category.articles.length}
+                count={category.allArticles.length}
               />
             </li>
           ))}
