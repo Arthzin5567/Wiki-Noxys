@@ -134,6 +134,7 @@ export const categoryInfo: CategoryInfo[] = [
 - Uma categoria aparece no site quando ela ou alguma subcategoria tem artigos; por isso uma categoria-pai pode servir só para agrupar.
 - `/categorias` mostra as categorias de nível superior em cartões (descrição, contagem, divisão por tipo, subcategorias e exemplos) e um índice hierárquico completo. Cada página de categoria mostra o caminho de navegação, as subcategorias e os artigos diretos.
 - O nome oficial do cadastro vale para o site inteiro, mesmo que um artigo use outra grafia.
+- **Convenção para organizações** (famílias, grupos, departamentos): o artigo da organização fica na categoria do grupo a que ela pertence (o artigo "Família Dragonring" em "Famílias nobres"), e os integrantes (personagens ou departamentos) ficam na categoria com o nome da própria organização ("Família Dragonring").
 - O build avisa sobre categoria usada e não cadastrada (útil para erros de digitação), pai inexistente, ciclos, nomes duplicados e categorias cadastradas que ainda não têm artigos.
 
 ## Adicionando um novo tipo de artigo

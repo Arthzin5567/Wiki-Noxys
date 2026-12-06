@@ -139,6 +139,12 @@ Categorias organizam os artigos e formam uma **hierarquia** (árvore: cada categ
 
 O build imprime **avisos de categorias** (`validateCategories`): nome duplicado, pai inexistente, categoria pai de si mesma, ciclo, categoria usada e não cadastrada (possível erro de digitação) e, em uma única linha, as categorias cadastradas que ainda não têm artigos.
 
+### Convenção para organizações
+
+Famílias nobres, grupos e departamentos são artigos do tipo `organization`. O artigo da organização fica na categoria do grupo a que ela pertence (por exemplo, o artigo "Família Dragonring" em "Famílias nobres"); os integrantes (personagens ou departamentos) ficam na categoria com o nome da própria organização ("Família Dragonring"). Assim, a página de cada categoria de organização lista os seus integrantes, e a categoria-pai lista as organizações.
+
+Hierarquia cadastrada: Organizações → Famílias nobres (Família Dragonring, Família Dinossar, Família Petra, Família Lux Starr), Black Star e Guarda Real (Departamento de Pesquisa Mágica, Departamento Provincial, Departamento Municipal, Departamento do Castelo).
+
 ## 5. Rotas e navegação
 
 | Rota | Arquivo | Conteúdo |
@@ -363,6 +369,8 @@ Em 01/12/2026:
 
 - Decidir o conceito de Lore e criar `/mundo/lore`.
 - Cadastrar as categorias reais em `src/data/categories.ts` à medida que o conteúdo for criado.
+- Revisar e publicar os rascunhos iniciais (14 personagens, 6 organizações e 4 departamentos da Guarda Real): trocar `draft` para `false`, escrever descrições e confirmar as afiliações inferidas pelo sobrenome.
+- Criar os demais departamentos menores da Guarda Real e as categorias específicas conforme o conteúdo.
 - Remover `artigo-de-teste.md` e `reino-de-teste.md` quando houver conteúdo real.
 - Finalizar a identidade visual; revisar responsividade e acessibilidade.
 - Criar artigos reais e inserir imagens.

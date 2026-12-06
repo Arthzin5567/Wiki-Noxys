@@ -14,6 +14,12 @@ import type { CategoryInfo } from "../utils/categories";
  *
  * Categorias usadas nos artigos e ausentes daqui continuam funcionando, no
  * nível superior, mas o build avisa, o que ajuda a perceber erros de digitação.
+ *
+ * Convenção para organizações (famílias, grupos, departamentos):
+ *  - o artigo da organização fica na categoria do grupo a que ela pertence
+ *    (ex.: o artigo "Família Dragonring" fica em "Famílias nobres");
+ *  - os integrantes (personagens ou departamentos) ficam na categoria com o
+ *    nome da própria organização (ex.: "Família Dragonring").
  */
 export const categoryInfo: CategoryInfo[] = [
   {
@@ -30,4 +36,21 @@ export const categoryInfo: CategoryInfo[] = [
   { name: "Reinos" },
   { name: "Províncias", parent: "Reinos" },
   { name: "Lugares", parent: "Reinos" },
+
+  // Organizações
+  { name: "Organizações" },
+
+  { name: "Famílias nobres", parent: "Organizações" },
+  { name: "Família Dragonring", parent: "Famílias nobres" },
+  { name: "Família Dinossar", parent: "Famílias nobres" },
+  { name: "Família Petra", parent: "Famílias nobres" },
+  { name: "Família Lux Starr", parent: "Famílias nobres" },
+
+  { name: "Black Star", parent: "Organizações" },
+
+  { name: "Guarda Real", parent: "Organizações" },
+  { name: "Departamento de Pesquisa Mágica", parent: "Guarda Real" },
+  { name: "Departamento Provincial", parent: "Guarda Real" },
+  { name: "Departamento Municipal", parent: "Guarda Real" },
+  { name: "Departamento do Castelo", parent: "Guarda Real" },
 ];
