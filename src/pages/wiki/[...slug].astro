@@ -1,5 +1,6 @@
 ---
 import { render } from "astro:content";
+import "../../styles/article/article-content.css";
 import MainLayout from "../../layouts/MainLayout.astro";
 import ImageViewer from "../../components/common/ImageViewer.astro";
 
@@ -73,7 +74,7 @@ const { title, description, type, categories, aliases, infobox } = article.data;
 
     <TableOfContents headings={headings} />
 
-    <article>
+    <article class="article-content">
       <Content />
     </article>
     <ImageViewer />

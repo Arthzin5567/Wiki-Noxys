@@ -95,6 +95,12 @@ Os artigos ficam em `src/content/articles/`, em subpastas por tipo (`characters/
 
 `scripts/new-article.mjs` cria o arquivo de um artigo a partir de `templates/articles/<tipo>.md` (modelos para `character`, `creature`, `entity`, `realm`, `province`, `organization`, `concept` e `ability`). O artigo nasce com `draft: true`, na pasta do tipo, com o nome do arquivo igual ao slug do título. O script recusa slug repetido em qualquer pasta, tipo desconhecido e título que não gere slug (escrita não latina). Todos os modelos foram validados contra o schema da coleção. Os modelos trazem sugestões genéricas de seções e campos de infobox; são ponto de partida e podem ser alterados.
 
+### Estado do conteúdo
+
+Artigos publicados a partir das fichas enviadas: Mördare, Sir Nero Blaffarde, Sir Pterqual Dinossar e Tsuki Draco. Os demais personagens e organizações existem como rascunhos (`draft: true`). As fichas foram convertidas preservando o texto integral: a tabela de informações gerais virou a infobox, e os títulos viram seções (`##`), subseções (`###`) e itens (`####`). Trechos que precisam de conferência pelo autor ficam como comentários HTML no início do corpo do artigo (`<!-- Nota de revisão: ... -->`), invisíveis no site.
+
+**Links entre artigos:** o validador de wikilinks só enxerga artigos publicados. Um link para um rascunho gera aviso no build e leva à página 404; por isso, enquanto o destino for rascunho, o nome é escrito como texto simples, e o link é acrescentado quando o artigo for publicado.
+
 ### Tipos de artigo
 
 Definidos em um só lugar, `src/utils/article-types.ts`:
@@ -116,6 +122,10 @@ O schema, a navegação e os rótulos do cabeçalho derivam dessa lista. Para cr
 | `updatedAt` | data | Opcional; alimenta "Atualizados recentemente" |
 | `featured` | boolean | Padrão `false`; destaque na home |
 | `draft` | boolean | Padrão `false`; `true` oculta o artigo de todo o site |
+
+### Texto dos artigos
+
+`src/styles/article/article-content.css` define a tipografia do corpo do artigo (classe `.article-content` no `<article>`): títulos `h2` a `h4`, parágrafos, listas, tabelas em Markdown, citações, links e código em linha.
 
 ### Infobox
 
@@ -143,7 +153,9 @@ O build imprime **avisos de categorias** (`validateCategories`): nome duplicado,
 
 Famílias nobres, grupos e departamentos são artigos do tipo `organization`. O artigo da organização fica na categoria do grupo a que ela pertence (por exemplo, o artigo "Família Dragonring" em "Famílias nobres"); os integrantes (personagens ou departamentos) ficam na categoria com o nome da própria organização ("Família Dragonring"). Assim, a página de cada categoria de organização lista os seus integrantes, e a categoria-pai lista as organizações.
 
-Hierarquia cadastrada: Organizações → Famílias nobres (Família Dragonring, Família Dinossar, Família Petra, Família Lux Starr), Black Star e Guarda Real (Departamento de Pesquisa Mágica, Departamento Provincial, Departamento Municipal, Departamento do Castelo).
+Hierarquia cadastrada: Organizações → Famílias nobres (Família Dragonring, Família Dinossar, Família Petra, Família Lux Starr), Black Star, Eclipse e Guarda Real (Departamento de Pesquisa Mágica, Departamento Provincial, Departamento Municipal, Departamento do Castelo).
+
+A mesma convenção vale para lugares: o artigo da província fica em "Províncias", e quem vive nela fica na categoria com o nome da província (ex.: "Crystal", em Reinos → Províncias).
 
 ## 5. Rotas e navegação
 
@@ -369,7 +381,9 @@ Em 01/12/2026:
 
 - Decidir o conceito de Lore e criar `/mundo/lore`.
 - Cadastrar as categorias reais em `src/data/categories.ts` à medida que o conteúdo for criado.
-- Revisar e publicar os rascunhos iniciais (14 personagens, 6 organizações e 4 departamentos da Guarda Real): trocar `draft` para `false`, escrever descrições e confirmar as afiliações inferidas pelo sobrenome.
+- Revisar e publicar os rascunhos restantes (10 personagens, 6 organizações e 4 departamentos da Guarda Real): trocar `draft` para `false` e escrever descrições. Quando eles forem publicados, acrescentar os wikilinks que hoje estão como texto simples nos artigos já publicados.
+- Resolver as inconsistências de nome e de dados apontadas nas notas de revisão: "Black Star" ou "Estrela Negra"; "Rígel Lux", "Rígel Starr" ou "Rígel Lux Starr"; "Tsuki Draco" ou "Tsuki Dragonring"; patente de Pterqual (Soldado ou Coronel); anos e idades de Tsuki.
+- Adicionar as imagens dos personagens em `public/images/characters/` e descomentar o bloco `image` da infobox de cada artigo.
 - Criar os demais departamentos menores da Guarda Real e as categorias específicas conforme o conteúdo.
 - Remover `artigo-de-teste.md` e `reino-de-teste.md` quando houver conteúdo real.
 - Finalizar a identidade visual; revisar responsividade e acessibilidade.

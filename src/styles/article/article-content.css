@@ -1,0 +1,152 @@
+/* ========================================
+   NOXYS WIKI — CONTEÚDO DOS ARTIGOS
+   Tipografia do texto escrito em Markdown
+   ======================================== */
+
+.article-content {
+  line-height: 1.75;
+}
+
+/* Títulos de seção */
+
+.article-content h2 {
+  margin: 2.5rem 0 1rem;
+  padding-bottom: 0.5rem;
+
+  border-bottom: 1px solid var(--color-border-ornamental);
+  color: var(--color-metal-gold);
+  font-size: 1.8rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.article-content h3 {
+  margin: 2rem 0 0.75rem;
+
+  color: var(--color-text);
+  font-size: 1.4rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.article-content h4 {
+  margin: 1.5rem 0 0.5rem;
+
+  color: var(--color-metal-silver);
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+/* Parágrafos e listas */
+
+.article-content p {
+  max-width: 75ch;
+  margin: 0 0 1rem;
+}
+
+.article-content ul,
+.article-content ol {
+  max-width: 75ch;
+  margin: 0 0 1.25rem;
+  padding-left: 1.5rem;
+}
+
+.article-content li + li {
+  margin-top: 0.4rem;
+}
+
+.article-content strong {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+/* Links */
+
+.article-content a {
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-decoration-color: var(--color-border-ornamental);
+  text-underline-offset: 0.2em;
+  transition:
+    color var(--transition-fast),
+    text-decoration-color var(--transition-fast);
+}
+
+.article-content a:hover {
+  color: var(--color-primary-hover);
+  text-decoration-color: currentColor;
+}
+
+/* Citações e linhas */
+
+.article-content blockquote {
+  max-width: 75ch;
+  margin: 1.5rem 0;
+  padding: 0.25rem 1.25rem;
+
+  border-left: 2px solid var(--color-metal-gold);
+  color: var(--color-text-secondary);
+  font-style: italic;
+}
+
+.article-content blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+.article-content hr {
+  margin: 2rem 0;
+
+  border: 0;
+  border-top: 1px solid var(--color-border);
+}
+
+/* Tabelas */
+
+.article-content table {
+  max-width: 100%;
+  margin: 1.5rem 0;
+
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-ornamental);
+  border-collapse: collapse;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.article-content th,
+.article-content td {
+  padding: 0.65rem 0.9rem;
+
+  border: 1px solid var(--color-border);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.article-content thead th {
+  background: var(--color-surface-raised);
+  color: var(--color-metal-gold);
+  font-weight: 600;
+}
+
+.article-content tbody th {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+/* Código em linha */
+
+.article-content code {
+  padding: 0.1rem 0.35rem;
+
+  background: var(--color-surface-raised);
+  border-radius: var(--radius-sm);
+  font-size: 0.9em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .article-content a {
+    transition: none;
+  }
+}

@@ -113,7 +113,8 @@ Texto do artigo.
 ```
 
 - **Locais:** reinos usam `location: { kind: "realm" }` e aparecem em `/mundo/reinos`. Províncias usam `kind: "province"` com `parentRealm`.
-- **Links internos:** `[[Mintaka Petra]]` ou `[[mintaka-petra|texto do link]]`. Links para artigos inexistentes geram aviso no build.
+- **Links internos:** `[[Mintaka Petra]]` ou `[[mintaka-petra|texto do link]]`. Links para artigos inexistentes **ou ainda em rascunho** geram aviso no build e levam à página 404; por isso, enquanto o artigo de destino for rascunho, escreva o nome como texto simples e transforme em link quando ele for publicado.
+- **Notas de revisão:** pontos a conferir podem ficar em comentários HTML no próprio Markdown (`<!-- Nota de revisão: ... -->`); eles não aparecem no site.
 - **Imagens:** coloque os arquivos em `public/images/` e referencie com caminho iniciado por `/`. Em imagens do corpo, o texto entre aspas após o caminho vira legenda: `![Alt](/images/x.png "Legenda")`.
 - **Categorias:** são texto livre. Cada nome gera uma página em `/categoria/<slug>`; grafias diferentes do mesmo nome ("Magia" e "magia") são tratadas como a mesma categoria. Para dar nome oficial e descrição a uma categoria, cadastre-a em `src/data/categories.ts` (ver abaixo).
 
@@ -134,6 +135,7 @@ export const categoryInfo: CategoryInfo[] = [
 - Uma categoria aparece no site quando ela ou alguma subcategoria tem artigos; por isso uma categoria-pai pode servir só para agrupar.
 - `/categorias` mostra as categorias de nível superior em cartões (descrição, contagem, divisão por tipo, subcategorias e exemplos) e um índice hierárquico completo. Cada página de categoria mostra o caminho de navegação, as subcategorias e os artigos diretos.
 - O nome oficial do cadastro vale para o site inteiro, mesmo que um artigo use outra grafia.
+- **Convenção para lugares:** o artigo da província fica em "Províncias", e quem vive nela fica na categoria com o nome da província (ex.: "Crystal").
 - **Convenção para organizações** (famílias, grupos, departamentos): o artigo da organização fica na categoria do grupo a que ela pertence (o artigo "Família Dragonring" em "Famílias nobres"), e os integrantes (personagens ou departamentos) ficam na categoria com o nome da própria organização ("Família Dragonring").
 - O build avisa sobre categoria usada e não cadastrada (útil para erros de digitação), pai inexistente, ciclos, nomes duplicados e categorias cadastradas que ainda não têm artigos.
 

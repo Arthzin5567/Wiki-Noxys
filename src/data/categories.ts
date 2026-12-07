@@ -20,6 +20,9 @@ import type { CategoryInfo } from "../utils/categories";
  *    (ex.: o artigo "Família Dragonring" fica em "Famílias nobres");
  *  - os integrantes (personagens ou departamentos) ficam na categoria com o
  *    nome da própria organização (ex.: "Família Dragonring").
+ *
+ * A mesma ideia vale para lugares: o artigo da província fica em "Províncias", e
+ * quem vive nela fica na categoria com o nome da província (ex.: "Crystal").
  */
 export const categoryInfo: CategoryInfo[] = [
   {
@@ -36,6 +39,8 @@ export const categoryInfo: CategoryInfo[] = [
   { name: "Reinos" },
   { name: "Províncias", parent: "Reinos" },
   { name: "Lugares", parent: "Reinos" },
+  // Cidadãos e residentes de uma província ficam na categoria com o nome dela
+  { name: "Crystal", parent: "Províncias" },
 
   // Organizações
   { name: "Organizações" },
@@ -47,6 +52,7 @@ export const categoryInfo: CategoryInfo[] = [
   { name: "Família Lux Starr", parent: "Famílias nobres" },
 
   { name: "Black Star", parent: "Organizações" },
+  { name: "Eclipse", parent: "Organizações" },
 
   { name: "Guarda Real", parent: "Organizações" },
   { name: "Departamento de Pesquisa Mágica", parent: "Guarda Real" },
