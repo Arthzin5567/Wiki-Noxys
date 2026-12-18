@@ -1,0 +1,53 @@
+---
+import "../../styles/article/character-subpages.css";
+import { getArticleSlug } from "../../utils/slugify.mjs";
+
+interface CharacterPage {
+  id: string;
+  data: {
+    title: string;
+    type: string;
+    parentCharacter?: string;
+  };
+}
+
+interface Props {
+  article: CharacterPage;
+  allArticles: CharacterPage[];
+  parentCharacter?: string;
+}
+
+const { article, allArticles, parentCharacter } = Astro.props;
+const childPages = allArticles
+  .filter((candidate) => candidate.data.parentCharacter === getArticleSlug(article.id))
+  .sort((a, b) => a.data.type.localeCompare(b.data.type));
+const parent = parentCharacter
+  ? allArticles.find((candidate) => getArticleSlug(candidate.id) === parentCharacter)
+  : undefined;
+const pageLabels: Record<string, string> = {
+  "character-gallery": "Galeria de imagens",
+  "character-relationships": "Relacionamentos",
+  "character-abilities": "Poderes e habilidades",
+};
+---
+
+{parent ? (
+  <nav class="character-subpages" aria-label="Navegação do personagem" data-pagefind-ignore>
+    <a href={`/wiki/${getArticleSlug(parent.id)}`}>
+      ← Voltar ao artigo de {parent.data.title}
+    </a>
+  </nav>
+) : childPages.length > 0 ? (
+  <nav class="character-subpages" aria-label="Páginas deste personagem" data-pagefind-ignore>
+    <h2>Mais sobre {article.data.title}</h2>
+    <ul>
+      {childPages.map((child) => (
+        <li>
+          <a href={`/wiki/${getArticleSlug(child.id)}`}>
+            {pageLabels[child.data.type] ?? child.data.title}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+) : null}

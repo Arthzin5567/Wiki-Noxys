@@ -48,6 +48,13 @@ export function remarkWikiLinks() {
 
           const slug = slugify(target);
 
+          // Do not generate a link to the article index when the destination
+          // contains no characters that can form a valid article slug.
+          if (!slug) {
+            newChildren.push({ type: 'text', value: part });
+            continue;
+          }
+
           newChildren.push({
             type: 'link',
             url: `/wiki/${slug}`,

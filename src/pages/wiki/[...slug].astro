@@ -9,13 +9,25 @@ import InfoBox from "../../components/article/InfoBox.astro";
 import TableOfContents from "../../components/article/TableOfContents.astro";
 import Breadcrumbs from "../../components/article/Breadcrumbs.astro";
 import RelatedArticles from "../../components/article/RelatedArticles.astro";
-import { getPublishedArticles } from "../../utils/articles";
+import CharacterSubpages from "../../components/article/CharacterSubpages.astro";
+import ImageGallery from "../../components/article/ImageGallery.astro";
+import {
+  getAllPublishedArticles,
+  getPublishedArticles,
+} from "../../utils/articles";
 import { articleBreadcrumbs } from "../../utils/navigation";
 import { getArticleSlug } from "../../utils/slugify.mjs";
-import { validateWikiLinks } from "../../utils/validate-wiki-links.mjs";
+import {
+  assertCharacterPageParents,
+  assertUniqueArticleSlugs,
+  validateWikiLinks,
+} from "../../utils/validate-wiki-links.mjs";
 
 export async function getStaticPaths() {
-  const articles = await getPublishedArticles();
+  const articles = await getAllPublishedArticles();
+
+  assertUniqueArticleSlugs(articles);
+  assertCharacterPageParents(articles);
 
   const issues = validateWikiLinks(articles);
 
@@ -44,11 +56,28 @@ export async function getStaticPaths() {
 }
 
 const allArticles = await getPublishedArticles();
+const allPublishedArticles = await getAllPublishedArticles();
 
 const { article } = Astro.props;
-const { Content, headings } = await render(article);
+const { Content, headings: articleHeadings } = await render(article);
 
-const { title, description, type, categories, aliases, infobox } = article.data;
+const {
+  title,
+  description,
+  type,
+  categories,
+  aliases,
+  infobox,
+  parentCharacter,
+  gallery = [],
+} = article.data;
+const headings =
+  type === "character-gallery"
+    ? [
+        { depth: 2, slug: "galeria-de-imagens", text: "Galeria de imagens" },
+        ...articleHeadings,
+      ]
+    : articleHeadings;
 ---
 
 <MainLayout title={title} description={description}>
@@ -74,9 +103,24 @@ const { title, description, type, categories, aliases, infobox } = article.data;
 
     <TableOfContents headings={headings} />
 
+    {parentCharacter && (
+      <CharacterSubpages
+        article={article}
+        allArticles={allPublishedArticles}
+        parentCharacter={parentCharacter}
+      />
+    )}
+
     <article class="article-content">
+      {type === "character-gallery" && <ImageGallery images={gallery} />}
       <Content />
     </article>
+    {!parentCharacter && (
+      <CharacterSubpages
+        article={article}
+        allArticles={allPublishedArticles}
+      />
+    )}
     <ImageViewer />
     <div data-pagefind-ignore>
       <RelatedArticles currentArticle={article} allArticles={allArticles} />

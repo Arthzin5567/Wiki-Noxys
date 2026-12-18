@@ -54,7 +54,37 @@ async function performSearch() {
       const excerpt = document.createElement("p");
       excerpt.className = "search-result-excerpt";
 
-      excerpt.innerHTML = data.excerpt;
+      // Pagefind inclui <mark> para destacar termos. Reconstrua o trecho com
+      // nós DOM e preserve apenas essa tag, sem inserir HTML vindo do índice.
+      const parsedExcerpt = new DOMParser().parseFromString(
+        data.excerpt,
+        "text/html",
+      );
+
+      const appendSafeNodes = (
+        source: Node,
+        destination: Node,
+      ) => {
+        for (const node of source.childNodes) {
+          if (node.nodeType === Node.TEXT_NODE) {
+            destination.appendChild(
+              document.createTextNode(node.textContent ?? ""),
+            );
+            continue;
+          }
+
+          if (node.nodeType !== Node.ELEMENT_NODE) continue;
+
+          const safeNode =
+            (node as Element).tagName === "MARK"
+              ? document.createElement("mark")
+              : document.createDocumentFragment();
+          appendSafeNodes(node as Element, safeNode);
+          destination.appendChild(safeNode);
+        }
+      };
+
+      appendSafeNodes(parsedExcerpt.body, excerpt);
 
       title.appendChild(link);
       article.append(title, excerpt);

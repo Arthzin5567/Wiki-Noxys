@@ -46,6 +46,7 @@ export const categoryInfo: CategoryInfo[] = [
   { name: "Organizações" },
 
   { name: "Famílias nobres", parent: "Organizações" },
+  { name: "Família Supernova", parent: "Famílias nobres" },
   { name: "Família Dragonring", parent: "Famílias nobres" },
   { name: "Família Dinossar", parent: "Famílias nobres" },
   { name: "Família Petra", parent: "Famílias nobres" },

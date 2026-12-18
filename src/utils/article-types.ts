@@ -6,6 +6,9 @@ import { formatCount } from "./format";
  */
 export const articleTypes = [
   "character",
+  "character-gallery",
+  "character-relationships",
+  "character-abilities",
   "creature",
   "entity",
   "location",
@@ -25,6 +28,9 @@ export const articleTypeLabels: Record<
   { singular: string; plural: string }
 > = {
   character: { singular: "personagem", plural: "personagens" },
+  "character-gallery": { singular: "galeria de personagem", plural: "galerias de personagens" },
+  "character-relationships": { singular: "relacionamentos de personagem", plural: "relacionamentos de personagens" },
+  "character-abilities": { singular: "poderes e habilidades de personagem", plural: "poderes e habilidades de personagens" },
   creature: { singular: "criatura", plural: "criaturas" },
   entity: { singular: "entidade", plural: "entidades" },
   location: { singular: "local", plural: "locais" },

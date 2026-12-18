@@ -1,6 +1,6 @@
 # Noxys Wiki — Documentação Técnica
 
-> Referência do estado atual do projeto. Atualizada em 01/12/2026, depois da refatoração de categorias e navegação, da introdução dos testes automatizados e da limpeza do repositório. Substitui a versão de 30/11/2026.
+> Referência do estado atual do projeto. Atualizada em 18/12/2026 após a importação das fichas e ilustrações da pasta temporária `Conteúdo`, a ampliação dos testes de caixa preta e a validação do build.
 >
 > Para instruções de uso rápido (instalar, rodar, escrever artigos), consulte o `README.md`. Este documento registra a arquitetura, as decisões e o estado de validação.
 
@@ -50,7 +50,7 @@ O desenvolvimento é feito em etapas pequenas, com validação frequente e expli
 - Astro `7.4.13`, TypeScript `6.0.3`, Pagefind `1.6.0`, Vitest `5.1.2`.
 - Requisito mínimo declarado pelo Astro 7: Node.js `22.23.4` ou superior.
 
-Projeto em `/home/arthzin/Documentos/Coisas Pessoais/Noxys/Wiki-Site`. Fluxo habitual: um terminal com `npm run dev` e outro para verificações, testes, build e Git.
+O projeto fica no workspace local do repositório. Fluxo habitual: um terminal com `npm run dev` e outro para verificações, testes, build e Git.
 
 ### Comandos
 
@@ -59,12 +59,14 @@ Projeto em `/home/arthzin/Documentos/Coisas Pessoais/Noxys/Wiki-Site`. Fluxo hab
 | `npm run dev` | Servidor de desenvolvimento (`http://localhost:4321`; muda de porta se ocupada) |
 | `npm run check` | Diagnósticos Astro/TypeScript (`astro check`) |
 | `npm test` | Testes automatizados, execução única |
+| `npm run test:integration` | `astro check`, build completo e Vitest |
+| `npm run test:blackbox` | Build e smoke tests das páginas, imagens e busca |
 | `npm run test:watch` | Testes em modo contínuo |
 | `npm run build` | Gera `dist/` e o índice Pagefind |
 | `npm run preview` | Serve o resultado do build |
 | `npm run novo -- <tipo> "<Título>"` | Cria um artigo novo, como rascunho, a partir de um modelo |
 
-**Rotina antes de cada commit:** `npm run check && npm test && npm run build`.
+**Rotina antes de cada commit:** `npm run test:integration && npm run test:blackbox`.
 
 **Pagefind:** o índice é criado pelo `build`. Para testar a busca, execute `npm run build` e depois `npm run preview`; o servidor de desenvolvimento não gera o índice.
 
@@ -78,7 +80,7 @@ Projeto em `/home/arthzin/Documentos/Coisas Pessoais/Noxys/Wiki-Site`. Fluxo hab
 | Zod (via `astro/zod`) | Validação do frontmatter |
 | Remark | Plugin próprio para wikilinks |
 | Pagefind | Busca local sobre o site gerado |
-| Vitest | Testes unitários das funções puras |
+| Vitest | Testes unitários das funções puras e testes de integração do gerador de artigos |
 | CSS convencional | Estilos, com variáveis em `design-tokens.css` (sem Tailwind) |
 
 **Por que Astro:** gera HTML estático, tem coleções de conteúdo com schema, e permite JavaScript no navegador só onde necessário.
@@ -89,15 +91,17 @@ Projeto em `/home/arthzin/Documentos/Coisas Pessoais/Noxys/Wiki-Site`. Fluxo hab
 
 ## 4. Arquitetura de conteúdo
 
-Os artigos ficam em `src/content/articles/`, em subpastas por tipo (`characters/`, `locations/` etc.). A subpasta serve para organização; **o tipo vem do frontmatter**, e a URL usa só o nome do arquivo (`characters/mintaka-petra.md` → `/wiki/mintaka-petra`). Nomes de arquivo devem ser únicos em toda a coleção, e o build avisa sobre duplicatas.
+Os artigos ficam em `src/content/articles/`, em subpastas por tipo (`characters/`, `locations/` etc.). A subpasta serve para organização; **o tipo vem do frontmatter**, e a URL usa só o nome do arquivo (`characters/mintaka-petra.md` → `/wiki/mintaka-petra`). Nomes de arquivo devem ser únicos em toda a coleção; slugs duplicados entre artigos publicados interrompem a geração de rotas.
 
 ### Criação de artigos
 
-`scripts/new-article.mjs` cria o arquivo de um artigo a partir de `templates/articles/<tipo>.md` (modelos para `character`, `creature`, `entity`, `realm`, `province`, `organization`, `concept` e `ability`). O artigo nasce com `draft: true`, na pasta do tipo, com o nome do arquivo igual ao slug do título. O script recusa slug repetido em qualquer pasta, tipo desconhecido e título que não gere slug (escrita não latina). Todos os modelos foram validados contra o schema da coleção. Os modelos trazem sugestões genéricas de seções e campos de infobox; são ponto de partida e podem ser alterados.
+`scripts/new-article.mjs` cria arquivos a partir de `templates/articles/<tipo>.md`. Além dos tipos principais, aceita `character-gallery`, `character-relationships` e `character-abilities`, com `--parent <slug-do-personagem>` obrigatório. O artigo nasce como rascunho (`draft: true`), e o script valida que o personagem principal existe, recusa slug repetido e falha para tipo desconhecido ou título que não gere slug. As páginas satélite têm rota própria, são omitidas de índices, categorias e recomendações gerais e são exibidas como links no perfil principal.
 
 ### Estado do conteúdo
 
-Artigos publicados a partir das fichas enviadas: Mördare, Sir Nero Blaffarde, Sir Pterqual Dinossar e Tsuki Draco. Os demais personagens e organizações existem como rascunhos (`draft: true`). As fichas foram convertidas preservando o texto integral: a tabela de informações gerais virou a infobox, e os títulos viram seções (`##`), subseções (`###`) e itens (`####`). Trechos que precisam de conferência pelo autor ficam como comentários HTML no início do corpo do artigo (`<!-- Nota de revisão: ... -->`), invisíveis no site.
+As fichas recebidas em `Conteúdo/` foram comparadas com os artigos existentes. Foram completados e publicados os artigos de Sir Gawain Supernova, Martio Juno, Mintaka Petra, Orion Dragonring e Tainan Airuman; foi criado o artigo de Crystal. O material de Tsuki Draco, Mördare, Sir Nero Blaffarde e Sir Pterqual Dinossar já estava representado nos artigos correspondentes. As técnicas de Sírius foram incorporadas ao artigo dele, que permanece como rascunho por faltar uma ficha biográfica. As ilustrações JPG/PNG foram copiadas para `public/images/characters/`, reduzidas a no máximo 1800 px no lado maior e organizadas em galerias satélite; os infoboxes usam imagens Idle e, quando necessário, Concepts. Os originais permanecem intactos em `Conteúdo/`; o arquivo-fonte `.kra` de Orion continua apenas na pasta de entrada.
+
+O PDF de técnicas de Orion é digitalizado, sem camada de texto. As duas páginas foram lidas visualmente e suas informações foram incorporadas. O conto “Martio e o Lobo” termina no meio de uma frase na cópia recebida e não foi incluído no site. A pasta de entrada foi mantida intacta.
 
 **Links entre artigos:** o validador de wikilinks só enxerga artigos publicados. Um link para um rascunho gera aviso no build e leva à página 404; por isso, enquanto o destino for rascunho, o nome é escrito como texto simples, e o link é acrescentado quando o artigo for publicado.
 
@@ -105,7 +109,7 @@ Artigos publicados a partir das fichas enviadas: Mördare, Sir Nero Blaffarde, S
 
 Definidos em um só lugar, `src/utils/article-types.ts`:
 
-`character`, `creature`, `entity`, `location`, `organization`, `concept`, `ability`.
+`character`, `character-gallery`, `character-relationships`, `character-abilities`, `creature`, `entity`, `location`, `organization`, `concept`, `ability`.
 
 O schema, a navegação e os rótulos do cabeçalho derivam dessa lista. Para criar um tipo: incluí-lo em `articleTypes`, dar-lhe nome em `articleTypeLabels` (o TypeScript acusa se faltar) e associá-lo a uma seção em `navigation.ts` (um teste falha se faltar).
 
@@ -115,6 +119,8 @@ O schema, a navegação e os rótulos do cabeçalho derivam dessa lista. Para cr
 |---|---|---|
 | `title`, `description` | string | Obrigatórios |
 | `type` | enum de `articleTypes` | Obrigatório |
+| `parentCharacter` | slug | Opcional; obrigatório em páginas satélite e usado para ligar o artigo ao perfil principal |
+| `gallery` | lista de `{ src, alt, caption }` | Opcional; usada apenas em galerias publicadas de personagens, que exigem ao menos uma imagem |
 | `location` | `{ kind: "realm" }` ou `{ kind: "province", parentRealm }` | Opcional; reinos aparecem em `/mundo/reinos` |
 | `aliases` | string[] | Padrão `[]`; exibidos no cabeçalho e pesquisáveis |
 | `categories` | string[] | Padrão `[]`; texto livre |
@@ -127,9 +133,13 @@ O schema, a navegação e os rótulos do cabeçalho derivam dessa lista. Para cr
 
 `src/styles/article/article-content.css` define a tipografia do corpo do artigo (classe `.article-content` no `<article>`): títulos `h2` a `h4`, parágrafos, listas, tabelas em Markdown, citações, links e código em linha.
 
+### Convenção editorial para personagens
+
+O modelo `templates/articles/character.md` oferece uma ficha inicial e seções de aparência, personalidade, história, habilidades e poderes, relações, curiosidades e referências. O modelo é flexível: remova seções sem informação disponível. Conteúdo extenso de galeria, relacionamentos e habilidades pode ser extraído para tipos satélite (`character-gallery`, `character-relationships`, `character-abilities`). `getPublishedArticles()` retorna perfis e artigos regulares para índices, categorias e recomendações; `getAllPublishedArticles()` também inclui páginas satélite e alimenta rotas e validação de links. `CharacterSubpages.astro` gera os links de ida e retorno. A galeria usa `ImageGallery.astro` e o visualizador geral. A estrutura foi comparada a wikis de personagens como Asta, Goku, Noelle Silva e Naruto Uzumaki, que separam ficha, biografia e poderes.
+
 ### Infobox
 
-- `image`: caminho em string, ou objeto `{ src, alt?, variants[] }`. Cada variante tem `label`, `src` e `alt?`; o seletor de variantes troca a imagem da infobox.
+- `image`: caminho em string, ou objeto `{ src, alt?, variants[] }`. Cada variante tem `label`, `src` e `alt?`; o seletor de variantes troca a imagem da infobox. Nos perfis de personagem, priorize `Idle` como imagem principal e `Concept` nas variantes.
 - `sections[]`: grupos com `title` e `fields[]` (`label`, `value`).
 - `fields[]`: campos soltos, mantidos por compatibilidade (usados quando não há `sections`).
 
@@ -188,14 +198,14 @@ A mesma convenção vale para lugares: o artigo da província fica em "Provínci
 
 ### Página de artigo
 
-Ordem: breadcrumbs (com o tipo como link) → cabeçalho (tipo, título, descrição, aliases, categorias como links) → infobox → índice → texto → visualizador de imagens → artigos relacionados (artigos que compartilham categorias, até 5).
+Ordem: breadcrumbs (com o tipo como link) → cabeçalho (tipo, título, descrição, aliases, categorias como links) → infobox → índice → texto ou galeria → navegação de páginas satélite → visualizador de imagens → artigos relacionados (artigos principais que compartilham categorias, até 5).
 
 ## 6. Wikilinks
 
 Sintaxe: `[[Destino]]` ou `[[destino|texto do link]]`. O destino é convertido em slug (sem acentos, minúsculas, hífens), portanto `[[Coração de Pedra]]` aponta para `/wiki/coracao-de-pedra`.
 
 - **Plugin** (`src/utils/remark-wiki-links.mjs`): transforma os links durante o processamento do Markdown. Não altera conteúdo dentro de links, referências de link ou código em linha. Registrado em `astro.config.mjs`.
-- **Validador** (`src/utils/validate-wiki-links.mjs`): executado no build; imprime avisos para referências quebradas e slugs duplicados. Ignora blocos de código cercados (``` ou ~~~) e código em linha, como o plugin. Não trata blocos indentados com quatro espaços.
+- **Validador** (`src/utils/validate-wiki-links.mjs`): executado no build; imprime avisos para referências quebradas e interrompe a geração quando há slugs duplicados. Ignora blocos de código cercados (``` ou ~~~) e código em linha, como o plugin. Não trata blocos indentados com quatro espaços.
 - O artigo de teste referencia `[[Mintaka Petra]]`, que não existe; os dois avisos correspondentes no build são esperados.
 
 ## 7. Busca com Pagefind
@@ -203,8 +213,7 @@ Sintaxe: `[[Destino]]` ou `[[destino|texto do link]]`. O destino é convertido e
 - O build roda `astro build && pagefind --site dist`. O Pagefind só indexa páginas com `data-pagefind-body`; hoje, as de artigo.
 - Em `pages/wiki/[...slug].astro`, o `<main>` tem `data-pagefind-body`; os artigos relacionados ficam em `data-pagefind-ignore`.
 - **Aliases:** aparecem no cabeçalho como "Também conhecido como: …", dentro de um `<span data-pagefind-meta="aliases">`. O texto fica visível e, portanto, indexado. Os rótulos "Também conhecido como:" e "Categorias:" usam `data-pagefind-ignore` para não poluir a busca.
-- **Página `/busca`:** `src/scripts/page-search.ts` lê `?q=`, importa `/pagefind/pagefind.js` dinamicamente (com `/* @vite-ignore */`, pois é um caminho público gerado no build e não um módulo do código-fonte) e monta os resultados com título, trecho e link. Trata consulta vazia, ausência de resultados e falhas.
-- **Decisão sobre `innerHTML`:** o trecho do resultado é inserido com `innerHTML` porque o Pagefind devolve o destaque em `<mark>` (estilizado em `search.css`). O texto indexado é todo do próprio projeto. É o único ponto que foge da regra geral de usar `textContent`.
+- **Página `/busca`:** `src/scripts/page-search.ts` lê `?q=`, importa `/pagefind/pagefind.js` dinamicamente (com `/* @vite-ignore */`, pois é um caminho público gerado no build e não um módulo do código-fonte) e monta os resultados com título, trecho e link. Trata consulta vazia, ausência de resultados e falhas. Os destaques `<mark>` do Pagefind são reconstruídos como nós DOM; outras tags e atributos do trecho não são inseridos como HTML.
 
 ### Testes manuais da busca
 
@@ -237,7 +246,7 @@ src/components/
 
 ### Utilitários (`src/utils/`)
 
-`article-types.ts` (tipos, nomes e resumo por tipo), `articles.ts` (único acesso aos artigos publicados e às categorias), `categories.ts`, `format.ts` (contagens, listas de títulos, capitalização), `navigation.ts`, `slugify.mjs`, `remark-wiki-links.mjs`, `validate-wiki-links.mjs`. Lógica nova que não dependa de Astro deve ficar aqui, para ser testável.
+`article-types.ts` (tipos, nomes e resumo por tipo), `articles.ts` (acesso aos artigos principais publicados e ao conjunto completo de rotas publicadas), `categories.ts`, `format.ts` (contagens, listas de títulos, capitalização), `navigation.ts`, `slugify.mjs`, `remark-wiki-links.mjs`, `validate-wiki-links.mjs`. Lógica nova que não dependa de Astro deve ficar aqui, para ser testável.
 
 ### Scripts de navegador (`src/scripts/`)
 
@@ -324,11 +333,11 @@ Projeto privado, `type: "module"`. Dependências: `astro`, `@astrojs/markdown-re
 
 ## 13. Testes automatizados
 
-Testes ao lado do código que verificam: `src/utils/*.test.ts`. Cobrem `slugify`/`getArticleSlug`, `format`, `article-types`, `categories` (cadastro, hierarquia, caminhos e validação), `navigation` (incluindo seção única por tipo e `isCurrentPath`), `validate-wiki-links` (incluindo código) e `remark-wiki-links` (com árvores mdast).
+Testes ao lado do código que verificam: `src/utils/*.test.ts`. Cobrem `slugify`/`getArticleSlug`, `format`, `article-types`, `categories` (cadastro, hierarquia, caminhos e validação), `navigation` (incluindo seção única por tipo e `isCurrentPath`), visibilidade e indexação de artigos, `validate-wiki-links` (incluindo código e vínculos entre personagem e páginas satélite) e `remark-wiki-links` (com árvores mdast). `scripts/new-article.test.ts` exercita o comando de criação em um projeto temporário e valida parâmetros, tipos de personagem-pai, colisões de slug, escaping YAML e a geração das páginas satélite.
 
 Convenções: um arquivo por módulo; nomes descrevem o comportamento esperado, em português; comportamento ainda não implementado fica como `it.todo`; lógica nova sem dependência do Astro vai para `src/utils/`.
 
-O que não é coberto: componentes `.astro` e scripts de navegador, verificados manualmente e pelo `astro check`.
+Os testes unitários de `src/utils/*.test.ts` também são testes de caixa branca da lógica pura. `npm run test:integration` executa `astro check`, o build completo com validação de conteúdo/Pagefind e a suíte Vitest. `npm run test:blackbox` verifica o site gerado sem depender dos detalhes internos dos componentes: páginas essenciais, páginas satélite, conteúdo, todas as imagens da galeria, prioridade Idle/Concept do infobox, headings/índice das galerias sem duplicação, estado de rascunhos, idioma, link de salto, pontos da busca e índice Pagefind. Scripts de navegador (menu, busca e galeria) ainda não têm testes automatizados de interação no DOM; o smoke test cobre a integração estática da busca e das galerias.
 
 ## 14. Git e repositório
 
@@ -340,12 +349,12 @@ O que não é coberto: componentes `.astro` e scripts de navegador, verificados 
 
 ## 15. Estado de validação
 
-Em 01/12/2026:
+Em 18/12/2026:
 
-- `npm test`: 6 arquivos, 90 testes passando.
-- `npm run check`: 0 erros, 0 avisos, 0 dicas.
-- `npm run build`: 13 páginas; Pagefind indexa as 2 páginas de artigo (artigo de teste e reino de teste).
-- Avisos esperados: duas referências quebradas para `[[Mintaka Petra]]`, vindas do artigo de teste.
+- `npm run test:integration`: `astro check` sem erros, build aprovado e 175 testes passando (incluindo seis testes do gerador de artigos).
+- `npm run test:blackbox`: aprovado; 61 páginas geradas, 35 páginas indexadas pelo Pagefind, 41 rotas essenciais verificadas, todas as imagens de galeria conferidas, headings sem duplicação, rascunhos fora da publicação e prioridades do infobox validadas.
+- O build não apresenta wikilinks quebrados; ainda avisa sobre categorias cadastradas sem artigos.
+- Slugs duplicados agora interrompem a geração de rotas; wikilinks sem destino slugificável permanecem texto simples.
 
 ## 16. Decisões de arquitetura
 
@@ -381,13 +390,13 @@ Em 01/12/2026:
 
 - Decidir o conceito de Lore e criar `/mundo/lore`.
 - Cadastrar as categorias reais em `src/data/categories.ts` à medida que o conteúdo for criado.
-- Revisar e publicar os rascunhos restantes (10 personagens, 6 organizações e 4 departamentos da Guarda Real): trocar `draft` para `false` e escrever descrições. Quando eles forem publicados, acrescentar os wikilinks que hoje estão como texto simples nos artigos já publicados.
-- Resolver as inconsistências de nome e de dados apontadas nas notas de revisão: "Black Star" ou "Estrela Negra"; "Rígel Lux", "Rígel Starr" ou "Rígel Lux Starr"; "Tsuki Draco" ou "Tsuki Dragonring"; patente de Pterqual (Soldado ou Coronel); anos e idades de Tsuki.
-- Adicionar as imagens dos personagens em `public/images/characters/` e descomentar o bloco `image` da infobox de cada artigo.
+- Revisar e publicar os rascunhos restantes de personagens e organizações, escrevendo descrições. Quando forem publicados, acrescentar wikilinks que hoje aparecem como texto simples.
+- Resolver as inconsistências editoriais: "Black Star" ou "Estrela Negra"; "Rígel Lux", "Rígel Starr" ou "Rígel Lux Starr"; "Tsuki Draco" ou "Tsuki Dragonring"; patente de Pterqual (Soldado ou Coronel); participação Dinossar na mineração de Crystal (70–75% ou 76%); anos e idades de Tsuki.
+- Adicionar imagens às fichas em rascunho que ainda não têm ilustrações.
 - Criar os demais departamentos menores da Guarda Real e as categorias específicas conforme o conteúdo.
 - Remover `artigo-de-teste.md` e `reino-de-teste.md` quando houver conteúdo real.
 - Finalizar a identidade visual; revisar responsividade e acessibilidade.
-- Criar artigos reais e inserir imagens.
+- Desenvolver a biografia de Sírius antes de publicar seu artigo e completar/revisar os tópicos ainda em aberto da província de Crystal.
 - Revisar SEO básico (metadados, ícone do site) e desempenho.
 - Reavaliar o limite de resultados da busca se o volume de artigos crescer.
 

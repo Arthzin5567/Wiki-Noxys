@@ -14,6 +14,23 @@ const articles = defineCollection({
     title: z.string(),
     description: z.string(),
     type: z.enum(articleTypes),
+    /** Slug do artigo de personagem ao qual esta página satélite pertence. */
+    parentCharacter: z.string().trim().min(1).optional(),
+    /** Imagens apresentadas quando o artigo é uma galeria de personagem. */
+    gallery: z
+      .array(
+        z.object({
+          src: z
+            .string()
+            .regex(
+              /^\/images\/characters\/[^?#]+$/,
+              "Use um caminho local de imagem do personagem.",
+            ),
+          alt: z.string().trim().min(1),
+          caption: z.string().trim().min(1),
+        }),
+      )
+      .optional(),
 
     location: z
       .discriminatedUnion("kind", [
@@ -86,6 +103,44 @@ const articles = defineCollection({
     updatedAt: z.coerce.date().optional(),
     featured: z.boolean().default(false),
     draft: z.boolean().default(false),
+  }).superRefine((data, context) => {
+    const isCharacterSupplement = data.type.startsWith("character-");
+
+    if (isCharacterSupplement && !data.parentCharacter?.trim()) {
+      context.addIssue({
+        code: "custom",
+        message: "Páginas satélite de personagem precisam indicar parentCharacter.",
+        path: ["parentCharacter"],
+      });
+    }
+
+    if (!isCharacterSupplement && data.parentCharacter) {
+      context.addIssue({
+        code: "custom",
+        message: "parentCharacter só pode ser usado em páginas satélite.",
+        path: ["parentCharacter"],
+      });
+    }
+
+    if (
+      data.type === "character-gallery" &&
+      !data.draft &&
+      !data.gallery?.length
+    ) {
+      context.addIssue({
+        code: "custom",
+        message: "Uma galeria de personagem precisa conter ao menos uma imagem.",
+        path: ["gallery"],
+      });
+    }
+
+    if (data.type !== "character-gallery" && data.gallery) {
+      context.addIssue({
+        code: "custom",
+        message: "O campo gallery só pode ser usado em galerias de personagem.",
+        path: ["gallery"],
+      });
+    }
   }),
 });
 

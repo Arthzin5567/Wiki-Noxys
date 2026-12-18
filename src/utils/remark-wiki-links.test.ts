@@ -67,6 +67,12 @@ describe("remarkWikiLinks", () => {
     ]);
   });
 
+  it("preserva como texto wikilinks cujo destino não gera slug", () => {
+    const tree = transform(root(paragraph(text("[[???|rótulo]]"))));
+
+    expect(tree.children).toEqual([paragraph(text("[[???|rótulo]]"))]);
+  });
+
   it("percorre elementos aninhados, como ênfase", () => {
     const tree = transform(
       root(paragraph({ type: "emphasis", children: [text("[[lua]]")] })),

@@ -1,0 +1,45 @@
+---
+title: "Martio Juno — Galeria"
+description: "Galeria de imagens e ilustrações de Martio Juno."
+type: "character-gallery"
+parentCharacter: "martio-juno"
+aliases: []
+categories: []
+featured: false
+draft: false
+updatedAt: 2026-12-18
+gallery:
+  - src: "/images/characters/martio-juno/Martio_caracter_sheet.jpg"
+    alt: "Ilustração de Martio Juno — Martio caracter sheet"
+    caption: "Martio caracter sheet"
+  - src: "/images/characters/martio-juno/Martio_concept1.jpg"
+    alt: "Ilustração de Martio Juno — Martio concept1"
+    caption: "Martio concept1"
+  - src: "/images/characters/martio-juno/Martio_concept2.jpg"
+    alt: "Ilustração de Martio Juno — Martio concept2"
+    caption: "Martio concept2"
+  - src: "/images/characters/martio-juno/Martio_emotions.jpg"
+    alt: "Ilustração de Martio Juno — Martio emotions"
+    caption: "Martio emotions"
+  - src: "/images/characters/martio-juno/Martio_icon1.jpg"
+    alt: "Ilustração de Martio Juno — Martio icon1"
+    caption: "Martio icon1"
+  - src: "/images/characters/martio-juno/Martio_icon2.jpg"
+    alt: "Ilustração de Martio Juno — Martio icon2"
+    caption: "Martio icon2"
+  - src: "/images/characters/martio-juno/Martio_Idle1.jpg"
+    alt: "Ilustração de Martio Juno — Martio Idle1"
+    caption: "Martio Idle1"
+  - src: "/images/characters/martio-juno/Martio_Idle2.jpg"
+    alt: "Ilustração de Martio Juno — Martio Idle2"
+    caption: "Martio Idle2"
+  - src: "/images/characters/martio-juno/Martio_Meditando.jpg"
+    alt: "Ilustração de Martio Juno — Martio Meditando"
+    caption: "Martio Meditando"
+  - src: "/images/characters/martio-juno/Martio_mugshot.jpg"
+    alt: "Ilustração de Martio Juno — Martio mugshot"
+    caption: "Martio mugshot"
+  - src: "/images/characters/martio-juno/Martio_social1.jpg"
+    alt: "Ilustração de Martio Juno — Martio social1"
+    caption: "Martio social1"
+---

@@ -1,0 +1,33 @@
+.character-subpages {
+  margin-block: 1.75rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--color-border-ornamental);
+  border-left: 3px solid var(--color-metal-gold);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.character-subpages h2 {
+  margin: 0 0 0.75rem;
+  color: var(--color-metal-gold);
+  font-size: 1.15rem;
+}
+
+.character-subpages ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.character-subpages a {
+  color: var(--color-primary);
+  text-underline-offset: 0.2em;
+}
+
+.character-subpages a:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}

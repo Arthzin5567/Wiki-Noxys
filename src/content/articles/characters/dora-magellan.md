@@ -8,12 +8,13 @@ featured: false
 draft: true
 updatedAt: 2026-12-05
 infobox:
-  # image:
-  #   src: "/images/characters/dora-magellan.png"
-  #   alt: "Descrição da imagem"
-  #   variants:
-  #     - label: "Outra versão"
-  #       src: "/images/characters/dora-magellan-alt.png"
+  image:
+    src: "/images/characters/dora-magellan/Dora_Idle1.jpg"
+    alt: "Ilustração de Dora Magellan"
+    variants:
+      - label: "Dora Concept1"
+        src: "/images/characters/dora-magellan/Dora_Concept1.jpg"
+        alt: "Ilustração de Dora Magellan — Dora Concept1"
   sections:
     - title: "Informações gerais"
       fields:

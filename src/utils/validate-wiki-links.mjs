@@ -82,3 +82,40 @@ export function validateWikiLinks(articles) {
 
   return issues;
 }
+
+/** Throws when two published articles would generate the same static route. */
+export function assertUniqueArticleSlugs(articles) {
+  const owners = new Map();
+
+  for (const article of articles) {
+    const slug = getArticleSlug(article.id);
+    const previous = owners.get(slug);
+
+    if (previous) {
+      throw new Error(
+        `Slug duplicado "${slug}": ${previous} e ${article.id}`,
+      );
+    }
+
+    owners.set(slug, article.id);
+  }
+}
+
+/** Verifica se páginas satélite apontam para um artigo principal publicado. */
+export function assertCharacterPageParents(articles) {
+  const characters = new Set(
+    articles
+      .filter((article) => article.data.type === 'character' && !article.data.parentCharacter)
+      .map((article) => getArticleSlug(article.id)),
+  );
+
+  for (const article of articles) {
+    const parent = article.data.parentCharacter;
+
+    if (parent && !characters.has(parent)) {
+      throw new Error(
+        `Página satélite "${article.id}" aponta para personagem inexistente: "${parent}".`,
+      );
+    }
+  }
+}

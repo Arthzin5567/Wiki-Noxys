@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { stripCode, validateWikiLinks } from "./validate-wiki-links.mjs";
+import {
+  assertCharacterPageParents,
+  assertUniqueArticleSlugs,
+  stripCode,
+  validateWikiLinks,
+} from "./validate-wiki-links.mjs";
 
 function article(id: string, body?: string) {
   return { id, body };
@@ -43,6 +48,15 @@ describe("validateWikiLinks", () => {
 
     expect(issues).toHaveLength(1);
     expect(issues[0]).toContain("/wiki/inexistente");
+  });
+
+  it("resolve wikilinks entre perfil principal e artigo satélite", () => {
+    const issues = validateWikiLinks([
+      article("characters/martio-juno.md", "Veja [[Martio Juno — Galeria]]."),
+      article("characters/martio-juno-galeria.md", "Volte para [[Martio Juno]]."),
+    ]);
+
+    expect(issues).toEqual([]);
   });
 
   it("resolve o destino pelo slug, ignorando maiúsculas e acentos", () => {
@@ -121,6 +135,80 @@ describe("validateWikiLinks", () => {
       expect(issues[0]).toContain("quebrado-antes");
       expect(issues[1]).toContain("quebrado-depois");
     });
+  });
+});
+
+describe("assertUniqueArticleSlugs", () => {
+  it("aceita artigos com slugs únicos", () => {
+    expect(() =>
+      assertUniqueArticleSlugs([article("characters/a.md"), article("entities/b.md")]),
+    ).not.toThrow();
+  });
+
+  it("interrompe a geração quando artigos publicados colidem na mesma rota", () => {
+    expect(() =>
+      assertUniqueArticleSlugs([article("characters/lua.md"), article("entities/lua.md")]),
+    ).toThrow('Slug duplicado "lua": characters/lua.md e entities/lua.md');
+  });
+
+  it("inclui slugs de páginas satélite na verificação de colisões", () => {
+    expect(() =>
+      assertUniqueArticleSlugs([
+        article("characters/martio-juno-galeria.md"),
+        article("galleries/martio-juno-galeria.md"),
+      ]),
+    ).toThrow(/Slug duplicado "martio-juno-galeria"/);
+  });
+});
+
+describe("assertCharacterPageParents", () => {
+  const character = (id: string, type: string, parentCharacter?: string) => ({
+    id,
+    data: { type, parentCharacter },
+  });
+
+  it("aceita páginas satélite ligadas a um personagem publicado", () => {
+    expect(() =>
+      assertCharacterPageParents([
+        character("characters/martio-juno.md", "character"),
+        character("characters/martio-juno-galeria.md", "character-gallery", "martio-juno"),
+      ]),
+    ).not.toThrow();
+  });
+
+  it("resolve o personagem-pai pelo slug mesmo em subpastas", () => {
+    expect(() =>
+      assertCharacterPageParents([
+        character("characters/martio-juno.md", "character"),
+        character("characters/subpages/martio-relationships.md", "character-relationships", "martio-juno"),
+      ]),
+    ).not.toThrow();
+  });
+
+  it("interrompe o build se o personagem principal não existir", () => {
+    expect(() =>
+      assertCharacterPageParents([
+        character("characters/martio-juno-galeria.md", "character-gallery", "martio-juno"),
+      ]),
+    ).toThrow(/personagem inexistente/);
+  });
+
+  it("não aceita outro artigo satélite como personagem principal", () => {
+    expect(() =>
+      assertCharacterPageParents([
+        character("characters/martio-juno-galeria.md", "character-gallery", "martio-juno"),
+        character("characters/martio-juno.md", "character-relationships", "algum-personagem"),
+      ]),
+    ).toThrow(/personagem inexistente/);
+  });
+
+  it("não aceita artigo de outro tipo como personagem principal", () => {
+    expect(() =>
+      assertCharacterPageParents([
+        character("creatures/martio-juno.md", "creature"),
+        character("characters/martio-juno-galeria.md", "character-gallery", "martio-juno"),
+      ]),
+    ).toThrow(/personagem inexistente/);
   });
 });
 

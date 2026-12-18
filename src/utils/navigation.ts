@@ -30,7 +30,12 @@ export const sections: Record<SectionId, ContentSection> = {
     name: "Personagens",
     href: "/personagens",
     description: "Conheça os personagens que habitam o universo de Noxys.",
-    types: ["character"],
+    types: [
+      "character",
+      "character-gallery",
+      "character-relationships",
+      "character-abilities",
+    ],
     noun: ["personagem", "personagens"],
   },
   bestiary: {

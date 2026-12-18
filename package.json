@@ -10,6 +10,8 @@
     "build": "astro build && pagefind --site dist",
     "preview": "astro preview",
     "test": "vitest run",
+    "test:integration": "npm run check && npm run build && npm test",
+    "test:blackbox": "npm run build && node scripts/smoke-test.mjs",
     "test:watch": "vitest",
     "novo": "node scripts/new-article.mjs"
   },

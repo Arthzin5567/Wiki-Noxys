@@ -1,16 +1,24 @@
 import { getCollection, type CollectionEntry } from "astro:content";
 import { categoryInfo } from "../data/categories";
 import { buildCategories } from "./categories";
+import { isIndexableArticle, isPublishedArticle } from "./article-visibility";
 
 export type Article = CollectionEntry<"articles">;
 
 /**
- * Único ponto de acesso aos artigos publicados.
- * Qualquer página ou componente que precise da lista deve usar esta função,
- * para que a regra "rascunhos não aparecem" exista em um só lugar.
+ * Artigos publicados que pertencem aos índices, categorias e recomendações.
+ * Páginas satélite são omitidas; use getAllPublishedArticles para rotas.
  */
 export async function getPublishedArticles(): Promise<Article[]> {
-  return getCollection("articles", ({ data }) => !data.draft);
+  return getCollection(
+    "articles",
+    ({ data }) => isIndexableArticle(data),
+  );
+}
+
+/** Publicados de todos os tipos, incluindo páginas satélite de personagens. */
+export async function getAllPublishedArticles(): Promise<Article[]> {
+  return getCollection("articles", ({ data }) => isPublishedArticle(data));
 }
 
 /**

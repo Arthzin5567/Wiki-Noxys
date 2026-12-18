@@ -41,6 +41,8 @@ infobox:
 
 ## História
 
+## Habilidades e poderes
+
 ## Relações
 
 <!-- Para citar outro artigo, use `[[Nome do Artigo]]` ou `[[nome-do-artigo|texto do link]]`. -->

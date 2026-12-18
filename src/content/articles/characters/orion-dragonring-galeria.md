@@ -1,0 +1,45 @@
+---
+title: "Orion Dragonring — Galeria"
+description: "Galeria de imagens e ilustrações de Orion Dragonring."
+type: "character-gallery"
+parentCharacter: "orion-dragonring"
+aliases: []
+categories: []
+featured: false
+draft: false
+updatedAt: 2026-12-18
+gallery:
+  - src: "/images/characters/orion-dragonring/Orion_Combate1.jpg"
+    alt: "Ilustração de Orion Dragonring — Orion Combate1"
+    caption: "Orion Combate1"
+  - src: "/images/characters/orion-dragonring/Orion_Concept_text.jpg"
+    alt: "Ilustração de Orion Dragonring — Orion Concept text"
+    caption: "Orion Concept text"
+  - src: "/images/characters/orion-dragonring/Orion_Concept1.jpg"
+    alt: "Ilustração de Orion Dragonring — Orion Concept1"
+    caption: "Orion Concept1"
+  - src: "/images/characters/orion-dragonring/Orion_Concept2.jpg"
+    alt: "Ilustração de Orion Dragonring — Orion Concept2"
+    caption: "Orion Concept2"
+  - src: "/images/characters/orion-dragonring/Orion_Crianca1.jpg"
+    alt: "Ilustração de Orion Dragonring — Orion Crianca1"
+    caption: "Orion Crianca1"
+  - src: "/images/characters/orion-dragonring/Orion_emotions.jpg"
+    alt: "Ilustração de Orion Dragonring — Orion emotions"
+    caption: "Orion emotions"
+  - src: "/images/characters/orion-dragonring/Orion_Icon2.jpg"
+    alt: "Ilustração de Orion Dragonring — Orion Icon2"
+    caption: "Orion Icon2"
+  - src: "/images/characters/orion-dragonring/Orion_Idle1.jpg"
+    alt: "Ilustração de Orion Dragonring — Orion Idle1"
+    caption: "Orion Idle1"
+  - src: "/images/characters/orion-dragonring/Orion_idle2.jpg"
+    alt: "Ilustração de Orion Dragonring — Orion idle2"
+    caption: "Orion idle2"
+  - src: "/images/characters/orion-dragonring/Orion_in_a_dress.jpg"
+    alt: "Ilustração de Orion Dragonring — Orion in a dress"
+    caption: "Orion in a dress"
+  - src: "/images/characters/orion-dragonring/Orion.jpg"
+    alt: "Ilustração de Orion Dragonring — Orion"
+    caption: "Orion"
+---
